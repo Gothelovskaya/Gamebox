@@ -1,3 +1,4 @@
+
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -503,4 +504,79 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .avatar { display:none; }
   .detail-hero { grid-template-columns:1fr; }
   .detail-poster { max-width:170px; }
+}
+
+/* Atualizações Gamebox */
+.stat-link{width:100%;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:transform .18s ease,border-color .18s ease}
+.stat-link:hover{transform:translateY(-3px);border-color:var(--accent,#9b7bff)}
+.recent-card{cursor:pointer;min-width:0;overflow:hidden;border-radius:14px;background:var(--card,#17171d);border:1px solid var(--border,rgba(255,255,255,.08));transition:transform .18s ease}
+.recent-card:hover{transform:translateY(-3px)}
+.recent-card .poster{width:100%;aspect-ratio:3/4;border-radius:0}
+.recent-card-info{display:flex;flex-direction:column;gap:5px;padding:10px 11px 12px}
+.recent-card-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem}
+.recent-card-info span{font-size:.75rem;opacity:.7}
+#recent-feed.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:14px}
+.genre-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}
+.genre-options label{display:flex;align-items:center;gap:7px;padding:9px 10px;border:1px solid var(--border,rgba(255,255,255,.12));border-radius:9px;cursor:pointer;font-size:.85rem}
+.genre-options input{accent-color:var(--accent,#9b7bff)}
+@media(max-width:560px){.genre-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.game-genre-tags{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}
+.genre-tag{display:inline-flex;padding:4px 8px;border-radius:999px;background:rgba(150,125,255,.13);border:1px solid rgba(150,125,255,.22);font-size:.68rem;line-height:1.2;opacity:.92}
+
+
+/* CONQUISTAS */
+.achievement-list{display:flex;flex-direction:column;gap:9px;margin-top:15px}
+.achievement-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:13px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px}
+.achievement-main{display:flex;align-items:flex-start;gap:11px;min-width:0}
+.achievement-check{width:17px;height:17px;margin:3px 0 0;flex:0 0 auto;accent-color:var(--accent);cursor:pointer}
+.achievement-icon{font-size:17px;line-height:1.3;flex:0 0 auto}
+.achievement-copy{min-width:0}
+.achievement-copy strong{display:block;font-size:12px;color:var(--text);overflow-wrap:anywhere}
+.achievement-copy p{margin:5px 0 0;font-size:11px;line-height:1.6;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.achievement-state{display:block;margin-top:6px;font-size:9px;letter-spacing:.2px;color:var(--muted)}
+.achievement-item.is-unlocked{border-color:#5c4b77;background:linear-gradient(90deg,rgba(165,138,245,.09),var(--panel))}
+.achievement-item.is-unlocked .achievement-state{color:var(--accent-light)}
+.achievement-remove{flex:0 0 auto;padding:6px 9px;background:#292a34;border:1px solid var(--border);border-radius:7px;color:#c7c3d1;font-size:10px}
+.achievement-remove:hover{border-color:var(--accent);color:white}
+.achievement-progress{height:7px;margin:14px 0 3px;background:#2a2834;border-radius:99px;overflow:hidden}
+.achievement-progress span{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .2s ease}
+.achievement-empty{padding:18px;background:var(--panel);border:1px dashed var(--border);border-radius:10px;color:var(--muted);font-size:11px;line-height:1.7;text-align:center}
+.achievement-editor{padding:18px;background:rgba(25,26,34,.55);border:1px solid var(--border);border-radius:12px}
+.achievement-editor .field{margin-bottom:11px}
+.achievement-editor .add-btn{margin-top:2px}
+@media(max-width:560px){.achievement-item{padding:11px;gap:8px}.achievement-remove{padding:6px 7px}}
+
+
+/* BUSCA AUTOMÁTICA DE CAPAS */
+.cover-search-row { display:flex; gap:8px; align-items:stretch; }
+.cover-search-row input { flex:1; min-width:0; }
+.cover-search-btn {
+  flex-shrink:0; border:1px solid #51436b; background:#292333; color:#d2c5ff;
+  border-radius:8px; padding:0 13px; font-size:11px; font-weight:700;
+}
+.cover-search-btn:hover { border-color:var(--accent); background:#332a43; }
+.cover-search-btn:disabled { opacity:.55; cursor:wait; }
+.cover-help { color:var(--muted); font-size:10px; margin:7px 0 0; line-height:1.5; }
+.cover-search-status { color:var(--muted); font-size:11px; line-height:1.5; margin-top:9px; }
+.cover-game-results { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
+.cover-game-option {
+  border:1px solid var(--border); background:#22232e; color:#d8d3e5;
+  padding:8px 10px; border-radius:8px; font-size:10px; text-align:left;
+}
+.cover-game-option:hover,.cover-game-option.active { border-color:var(--accent); color:#fff; background:#30283e; }
+.cover-grid-results {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin-top:12px;
+}
+.cover-choice {
+  min-width:0; border:2px solid transparent; background:#12131a; border-radius:8px;
+  padding:4px; overflow:hidden; color:var(--muted); text-align:center;
+}
+.cover-choice:hover,.cover-choice.selected { border-color:var(--accent); }
+.cover-choice img { display:block; width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:5px; background:#292633; }
+.cover-choice span { display:block; font-size:9px; padding:5px 1px 2px; }
+@media (max-width:520px) {
+  .cover-search-row { flex-direction:column; }
+  .cover-search-btn { padding:11px; }
+  .cover-grid-results { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }

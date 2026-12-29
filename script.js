@@ -1,3 +1,11 @@
+/*
+ * Endereço do Cloudflare Worker que fará a ponte segura com o SteamGridDB.
+ * Depois de publicar o Worker, substitua o texto abaixo pela URL dele.
+ * Exemplo: https://gamebox-capas.seu-usuario.workers.dev
+ */
+const COVER_API_BASE = 'COLE_A_URL_DO_SEU_WORKER_AQUI';
+
+
 /* =====================================
    GAMEBOX — SISTEMA PRINCIPAL
 ===================================== */
@@ -13,20 +21,20 @@ let selectedBackupFile = null;
 const pageNames = {
   home: 'Início',
   all: 'Todos os jogos',
-  played: 'Jogados',
-  playing: 'Jogando',
-  wishlist: 'Quero jogar',
-  favorites: 'Favoritos',
+  played: 'Histórias concluídas',
+  playing: 'Histórias em andamento',
+  wishlist: 'Próximas aventuras',
+  favorites: 'Aventuras favoritas',
   stats: 'Estatísticas',
   backup: 'Backup e restauração'
 };
 
 const descriptions = {
   all: 'Todos os seus jogos em um só lugar.',
-  played: 'Todas as suas experiências concluídas.',
-  playing: 'Acompanhe suas aventuras atuais.',
-  wishlist: 'Sua lista de próximas aventuras.',
-  favorites: 'Os jogos especiais da sua coleção.'
+  played: 'Todas as histórias que você já concluiu.',
+  playing: 'Acompanhe as histórias que estão em andamento.',
+  wishlist: 'As aventuras que ainda esperam por você.',
+  favorites: 'As aventuras mais especiais da sua coleção.'
 };
 
 /* CARREGAMENTO E COMPATIBILIDADE */
@@ -41,12 +49,22 @@ function normalizeGame(g, index = 0) {
     start: g.start || '',
     end: g.end || '',
     rating: Number(g.rating) || 0,
-    genre: g.genre || '',
+    genre: Array.isArray(g.genre) ? g.genre : (g.genre ? String(g.genre).split(',').map(x => x.trim()).filter(Boolean) : []),
     platform: g.platform || '',
     hours: Number(g.hours ?? g.gameHours ?? 0) || 0,
     favorite: Boolean(g.favorite),
     review: g.review || g.comment || '',
     notes: g.notes || '',
+    achievements: Array.isArray(g.achievements)
+      ? g.achievements.map(item => typeof item === 'string'
+          ? { name: item.trim(), description: '', unlocked: false }
+          : {
+              name: String(item?.name || '').trim(),
+              description: String(item?.description || ''),
+              unlocked: Boolean(item?.unlocked)
+            }
+        ).filter(item => item.name)
+      : [],
     prints: Array.isArray(g.prints) ? g.prints : [],
     date: g.date || '',
     createdAt: g.createdAt || null
@@ -131,6 +149,50 @@ function formatHours(value) {
   }) + 'h';
 }
 
+function achievementCount(game) {
+  const achievements = Array.isArray(game.achievements) ? game.achievements : [];
+  return {
+    total: achievements.length,
+    unlocked: achievements.filter(item => item.unlocked).length
+  };
+}
+
+function renderAchievementList(game, editable = false) {
+  const achievements = Array.isArray(game.achievements) ? game.achievements : [];
+  if (!achievements.length) {
+    return '<div class="achievement-empty">Nenhuma conquista cadastrada ainda. Adicione as conquistas que deseja acompanhar.</div>';
+  }
+
+  return achievements.map((item, index) => `
+    <div class="achievement-item ${item.unlocked ? 'is-unlocked' : ''}">
+      <div class="achievement-main">
+        ${editable
+          ? `<input class="achievement-check" type="checkbox" aria-label="Marcar ${escapeHTML(item.name)} como desbloqueada" ${item.unlocked ? 'checked' : ''} onchange="toggleAchievement(${index}, this.checked)">`
+          : `<span class="achievement-icon" aria-hidden="true">${item.unlocked ? '🏆' : '🔒'}</span>`}
+        <div class="achievement-copy">
+          <strong>${escapeHTML(item.name)}</strong>
+          ${item.description ? `<p>${escapeHTML(item.description)}</p>` : ''}
+          <span class="achievement-state">${item.unlocked ? 'Desbloqueada' : 'Ainda não desbloqueada'}</span>
+        </div>
+      </div>
+      ${editable ? `<button type="button" class="achievement-remove" onclick="removeAchievement(${index})" aria-label="Remover conquista">Remover</button>` : ''}
+    </div>
+  `).join('');
+}
+
+function syncExperienceFields() {
+  const game = getGame(detailId);
+  if (!game) return;
+
+  const rating = document.getElementById('edit-rating');
+  const review = document.getElementById('edit-review');
+  const notes = document.getElementById('edit-notes');
+
+  if (rating) game.rating = Number(rating.value);
+  if (review) game.review = review.value;
+  if (notes) game.notes = notes.value;
+}
+
 /* NAVEGAÇÃO */
 
 function showPage(page) {
@@ -179,11 +241,156 @@ function backToLibrary() {
   showPage('all');
 }
 
+/* BUSCA AUTOMÁTICA DE CAPAS — STEAMGRIDDB VIA CLOUDFLARE WORKER */
+function getCoverApiBase() {
+  const value = String(COVER_API_BASE || '').trim();
+  if (!value.startsWith('https://') || value.includes('COLE_A_URL')) return '';
+  return value.replace(/\/+$/, '');
+}
+
+function clearCoverSearch() {
+  const search = document.getElementById('cover-search-input');
+  const status = document.getElementById('cover-search-status');
+  const gamesBox = document.getElementById('cover-game-results');
+  const gridsBox = document.getElementById('cover-grid-results');
+  if (search) search.value = '';
+  if (status) status.textContent = '';
+  if (gamesBox) gamesBox.innerHTML = '';
+  if (gridsBox) gridsBox.innerHTML = '';
+}
+
+function setCoverSearchStatus(message, isError = false) {
+  const status = document.getElementById('cover-search-status');
+  if (!status) return;
+  status.textContent = message;
+  status.classList.toggle('is-error', Boolean(isError));
+}
+
+async function searchGameCovers() {
+  const apiBase = getCoverApiBase();
+  const input = document.getElementById('cover-search-input');
+  const gameName = document.getElementById('game-name');
+  const button = document.getElementById('cover-search-btn');
+  const term = (input?.value || gameName?.value || '').trim();
+  const gameResults = document.getElementById('cover-game-results');
+  const gridResults = document.getElementById('cover-grid-results');
+
+  if (!apiBase) {
+    setCoverSearchStatus('A busca automática ainda precisa ser conectada. Primeiro vamos configurar o serviço seguro de capas.');
+    return;
+  }
+  if (term.length < 2) {
+    setCoverSearchStatus('Digite pelo menos 2 caracteres para pesquisar.', true);
+    return;
+  }
+
+  gameResults.innerHTML = '';
+  gridResults.innerHTML = '';
+  button.disabled = true;
+  setCoverSearchStatus('Pesquisando jogos...');
+
+  try {
+    const response = await fetch(`${apiBase}/search?term=${encodeURIComponent(term)}`);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || `Erro ${response.status} ao pesquisar.`);
+
+    const matches = Array.isArray(payload.games) ? payload.games : [];
+    if (!matches.length) {
+      setCoverSearchStatus('Não encontrei esse jogo no catálogo. Tente outro nome ou use a URL manual.');
+      return;
+    }
+
+    setCoverSearchStatus('Escolha a versão correta do jogo para ver as capas disponíveis:');
+    matches.forEach((game, index) => {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.className = 'cover-game-option';
+      option.textContent = game.name;
+      option.addEventListener('click', () => {
+        document.querySelectorAll('.cover-game-option').forEach(item => item.classList.remove('active'));
+        option.classList.add('active');
+        loadCoverOptions(game.id, game.name);
+      });
+      gameResults.appendChild(option);
+      if (index === 0) option.dataset.first = 'true';
+    });
+  } catch (error) {
+    console.error('Erro na busca de capas:', error);
+    setCoverSearchStatus(error.message || 'Não foi possível buscar capas. Confira a configuração do serviço.', true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function loadCoverOptions(gameId, gameName) {
+  const apiBase = getCoverApiBase();
+  const gridResults = document.getElementById('cover-grid-results');
+  if (!apiBase || !/^\d+$/.test(String(gameId))) return;
+
+  gridResults.innerHTML = '';
+  setCoverSearchStatus(`Buscando capas para ${gameName}...`);
+
+  try {
+    const response = await fetch(`${apiBase}/grids?gameId=${encodeURIComponent(gameId)}`);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || `Erro ${response.status} ao carregar capas.`);
+
+    const grids = Array.isArray(payload.grids) ? payload.grids : [];
+    if (!grids.length) {
+      setCoverSearchStatus('Esse jogo não tem capas disponíveis no catálogo. Você pode tentar outra versão ou colar uma URL.', true);
+      return;
+    }
+
+    setCoverSearchStatus(`${grids.length} opções encontradas para ${gameName}. Clique na capa que deseja usar:`);
+    grids.forEach((grid, index) => {
+      const imageUrl = safeImage(grid.url);
+      const thumbUrl = safeImage(grid.thumb || grid.url);
+      if (!imageUrl || !thumbUrl) return;
+
+      const choice = document.createElement('button');
+      choice.type = 'button';
+      choice.className = 'cover-choice';
+      choice.title = `Usar esta capa para ${gameName}`;
+
+      const image = document.createElement('img');
+      image.src = thumbUrl;
+      image.alt = `Capa ${index + 1} de ${gameName}`;
+      image.loading = 'lazy';
+
+      const caption = document.createElement('span');
+      caption.textContent = grid.style ? String(grid.style).replaceAll('_', ' ') : `Opção ${index + 1}`;
+      choice.append(image, caption);
+
+      choice.addEventListener('click', () => {
+        document.querySelectorAll('.cover-choice').forEach(item => item.classList.remove('selected'));
+        choice.classList.add('selected');
+        document.getElementById('game-cover').value = imageUrl;
+        setCoverSearchStatus('Capa selecionada! Ela será salva quando você salvar o jogo.');
+      });
+      gridResults.appendChild(choice);
+    });
+  } catch (error) {
+    console.error('Erro ao carregar capas:', error);
+    setCoverSearchStatus(error.message || 'Não foi possível carregar as capas.', true);
+  }
+}
+
+const coverSearchButton = document.getElementById('cover-search-btn');
+if (coverSearchButton) coverSearchButton.addEventListener('click', searchGameCovers);
+const coverSearchInput = document.getElementById('cover-search-input');
+if (coverSearchInput) coverSearchInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    searchGameCovers();
+  }
+});
+
 /* CADASTRO E EDIÇÃO */
 
 function openModal(id = null) {
   editingId = id;
   document.getElementById('game-form').reset();
+  clearCoverSearch();
 
   document.getElementById('modal-title').textContent = id ? 'Editar jogo' : 'Adicionar jogo';
 
@@ -192,12 +399,13 @@ function openModal(id = null) {
     if (!g) return;
 
     document.getElementById('game-name').value = g.name;
+    document.getElementById('cover-search-input').value = g.name;
     document.getElementById('game-cover').value = g.cover || '';
     document.getElementById('game-status').value = g.status;
     document.getElementById('game-start').value = g.start || '';
     document.getElementById('game-end').value = g.end || '';
     document.getElementById('game-rating').value = g.rating || 0;
-    document.getElementById('game-genre').value = g.genre || '';
+    document.querySelectorAll('#game-genre-options input').forEach(box => { box.checked = (Array.isArray(g.genre) ? g.genre : String(g.genre || '').split(',').map(x => x.trim())).includes(box.value); });
     document.getElementById('game-platform').value = g.platform || '';
     document.getElementById('game-hours').value = g.hours || '';
     document.getElementById('game-favorite').value = g.favorite ? 'yes' : 'no';
@@ -229,11 +437,6 @@ document.getElementById('game-form').addEventListener('submit', e => {
     return;
   }
 
-  if (status === 'played' && (!start || !end)) {
-    alert('Para jogos jogados, informe as datas de início e término.');
-    return;
-  }
-
   if (start && end && end < start) {
     alert('A data de término não pode ser anterior ao início.');
     return;
@@ -256,10 +459,11 @@ document.getElementById('game-form').addEventListener('submit', e => {
     hours,
     platform: document.getElementById('game-platform').value,
     rating: Number(document.getElementById('game-rating').value),
-    genre: document.getElementById('game-genre').value.trim(),
+    genre: [...document.querySelectorAll('#game-genre-options input:checked')].map(box => box.value),
     favorite: document.getElementById('game-favorite').value === 'yes',
     review: existing?.review || '',
     notes: existing?.notes || '',
+    achievements: existing?.achievements || [],
     prints: existing?.prints || [],
     comment: existing?.comment || '',
     date: existing?.date || new Date().toLocaleDateString('pt-BR'),
@@ -288,7 +492,7 @@ function updateFilterOptions() {
   const platforms = [...new Set(games.map(g => g.platform).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
-  const genres = [...new Set(games.map(g => g.genre).filter(Boolean))]
+  const genres = [...new Set(games.flatMap(g => Array.isArray(g.genre) ? g.genre : (g.genre ? String(g.genre).split(',').map(x => x.trim()) : [])).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
   platform.innerHTML = '<option value="">Todas as plataformas</option>' +
@@ -312,12 +516,12 @@ function filteredGames() {
 
     const matchesSearch =
       (g.name || '').toLowerCase().includes(term) ||
-      (g.genre || '').toLowerCase().includes(term) ||
+      (Array.isArray(g.genre) ? g.genre.join(' ') : (g.genre || '')).toLowerCase().includes(term) ||
       (g.platform || '').toLowerCase().includes(term);
 
     return matchesPage && matchesSearch &&
       (!platform || g.platform === platform) &&
-      (!genre || g.genre === genre);
+      (!genre || (Array.isArray(g.genre) ? g.genre.includes(genre) : String(g.genre || '').split(',').map(x => x.trim()).includes(genre)));
   });
 
   const sort = document.getElementById('sort-filter').value;
@@ -363,6 +567,7 @@ function renderGames() {
         ${coverHTML(g)}
         <div class="game-name">${escapeHTML(g.name)} ${g.favorite ? '★' : ''}</div>
         <div class="game-status">${statusName(g.status)} ${g.rating ? ' · ' + '★'.repeat(g.rating) : ''}</div>
+        <div class="game-genre-tags">${(Array.isArray(g.genre) ? g.genre : (g.genre ? String(g.genre).split(',').map(x => x.trim()) : [])).map(tag => `<span class="genre-tag">${escapeHTML(tag)}</span>`).join('')}</div>
         <div class="game-hours">⏱ ${formatHours(g.hours)}</div>
         <div class="game-actions">
           <button class="small-btn" onclick="event.stopPropagation();toggleFavorite('${String(g.id)}')">${g.favorite ? '★ Favorito' : '☆ Favoritar'}</button>
@@ -435,24 +640,9 @@ function update() {
 }
 
 function renderFeed() {
-  const recent = [...games]
-    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
-    .slice(0, 5);
-
+  const recent = [...games].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 6);
   document.getElementById('recent-feed').innerHTML = recent.length
-    ? recent.map(g => `
-      <div class="feed-item" onclick="openGameDetail('${String(g.id)}')">
-        ${g.cover
-          ? `<img class="feed-cover" src="${escapeHTML(safeImage(g.cover))}" alt="${escapeHTML(g.name)}" onerror="this.style.visibility='hidden'">`
-          : '<div class="feed-cover" style="display:grid;place-items:center">🎮</div>'}
-        <div class="feed-info">
-          <strong>${escapeHTML(g.name)}</strong>
-          <p>Adicionado à sua biblioteca · ${statusName(g.status)} · ${formatHours(g.hours)}</p>
-        </div>
-        <span class="feed-date">${escapeHTML(g.date)}</span>
-        <span class="tag">${g.favorite ? '★ Favorito' : statusName(g.status)}</span>
-      </div>
-    `).join('')
+    ? recent.map(g => `<div class="recent-card" onclick="openGameDetail('${String(g.id)}')">${coverHTML(g)}<div class="recent-card-info"><strong>${escapeHTML(g.name)}</strong><span>${escapeHTML(statusName(g.status))}</span></div></div>`).join('')
     : '<div class="empty">Sua biblioteca está esperando pelo primeiro jogo!<br><br>Use o botão + Adicionar jogo para começar.</div>';
 }
 
@@ -473,7 +663,7 @@ function renderStats() {
 
   games.forEach(g => {
     if (g.platform) platforms[g.platform] = (platforms[g.platform] || 0) + 1;
-    if (g.genre) genres[g.genre] = (genres[g.genre] || 0) + 1;
+    for (const item of (Array.isArray(g.genre) ? g.genre : (g.genre ? String(g.genre).split(',').map(x => x.trim()) : []))) genres[item] = (genres[item] || 0) + 1;
   });
 
   document.getElementById('platform-stats').innerHTML = Object.keys(platforms).length
@@ -519,7 +709,7 @@ function openGameDetail(id) {
       <div>
         <p class="eyebrow">MINHA EXPERIÊNCIA</p>
         <h1 class="detail-title">${escapeHTML(g.name)}</h1>
-        <p class="subtitle">${escapeHTML(g.genre || 'Gênero não informado')} ${g.platform ? ' · ' + escapeHTML(g.platform) : ''}</p>
+        <p class="subtitle">${escapeHTML((Array.isArray(g.genre) ? g.genre.join(' · ') : g.genre) || 'Gênero não informado')} ${g.platform ? ' · ' + escapeHTML(g.platform) : ''}</p>
         <div class="detail-meta">
           <span class="detail-pill">${statusName(g.status)}</span>
           ${g.favorite ? '<span class="detail-pill">★ Favorito</span>' : ''}
@@ -527,7 +717,7 @@ function openGameDetail(id) {
         </div>
         <div class="detail-dates">
           <div class="detail-box"><small>DATA DE INÍCIO</small>${formatDate(g.start)}</div>
-          <div class="detail-box"><small>DATA DE TÉRMINO</small>${g.end ? formatDate(g.end) : 'Em andamento'}</div>
+          <div class="detail-box"><small>DATA DE TÉRMINO</small>${formatDate(g.end)}</div>
         </div>
       </div>
     </div>
@@ -545,6 +735,17 @@ function openGameDetail(id) {
     <div class="detail-section">
       <h3>Minhas anotações</h3>
       <div class="detail-review">${escapeHTML(g.notes || 'Nenhuma anotação adicionada ainda.')}</div>
+    </div>
+
+    <div class="detail-section">
+      <div class="section-head">
+        <div><h2>Conquistas 🏆</h2><p>Acompanhe as conquistas deste jogo.</p></div>
+        <span class="tag">${achievementCount(g).unlocked}/${achievementCount(g).total}</span>
+      </div>
+      ${achievementCount(g).total
+        ? `<div class="achievement-progress"><span style="width:${Math.round(achievementCount(g).unlocked / achievementCount(g).total * 100)}%"></span></div>`
+        : ''}
+      <div class="achievement-list">${renderAchievementList(g)}</div>
     </div>
 
     <div class="detail-section">
@@ -608,14 +809,77 @@ function editDetail() {
       </div>
       <div class="field">
         <label>Minhas anotações</label>
-        <textarea id="edit-notes" style="min-height:130px" placeholder="Momentos especiais, conquistas, curiosidades e lembranças...">${escapeHTML(g.notes || '')}</textarea>
+        <textarea id="edit-notes" style="min-height:130px" placeholder="Momentos especiais, curiosidades e lembranças...">${escapeHTML(g.notes || '')}</textarea>
       </div>
+
+      <div class="detail-section achievement-editor">
+        <div class="section-head">
+          <div><h2>Conquistas 🏆</h2><p>Adicione e marque as conquistas que desbloqueou.</p></div>
+          <span class="tag">${achievementCount(g).unlocked}/${achievementCount(g).total}</span>
+        </div>
+        <div class="field">
+          <label for="achievement-name">Nome da conquista</label>
+          <input id="achievement-name" type="text" maxlength="90" placeholder="Ex.: Mestre explorador">
+        </div>
+        <div class="field">
+          <label for="achievement-description">Descrição (opcional)</label>
+          <textarea id="achievement-description" maxlength="240" rows="2" placeholder="O que é preciso fazer para conseguir?" style="min-height:65px"></textarea>
+        </div>
+        <button type="button" class="add-btn" onclick="addAchievement()">+ Adicionar conquista</button>
+        <div class="achievement-list">${renderAchievementList(g, true)}</div>
+      </div>
+
       <button class="add-btn" onclick="saveDetail()">Salvar experiência</button>
       <button class="cancel-btn" style="margin-left:8px" onclick="openGameDetail('${String(g.id)}')">Cancelar</button>
     </div>
   `;
 
   window.scrollTo(0, 0);
+}
+
+function addAchievement() {
+  const g = getGame(detailId);
+  if (!g) return;
+
+  const nameInput = document.getElementById('achievement-name');
+  const descriptionInput = document.getElementById('achievement-description');
+  const name = nameInput ? nameInput.value.trim() : '';
+  const description = descriptionInput ? descriptionInput.value.trim() : '';
+
+  if (!name) {
+    alert('Informe o nome da conquista.');
+    if (nameInput) nameInput.focus();
+    return;
+  }
+
+  syncExperienceFields();
+  if (!Array.isArray(g.achievements)) g.achievements = [];
+  g.achievements.push({ name, description, unlocked: false });
+
+  save();
+  editDetail();
+}
+
+function toggleAchievement(index, unlocked) {
+  const g = getGame(detailId);
+  if (!g || !Array.isArray(g.achievements) || !g.achievements[index]) return;
+
+  syncExperienceFields();
+  g.achievements[index].unlocked = Boolean(unlocked);
+  save();
+  editDetail();
+}
+
+function removeAchievement(index) {
+  const g = getGame(detailId);
+  if (!g || !Array.isArray(g.achievements) || !g.achievements[index]) return;
+
+  if (!confirm(`Deseja remover a conquista "${g.achievements[index].name}"?`)) return;
+
+  syncExperienceFields();
+  g.achievements.splice(index, 1);
+  save();
+  editDetail();
 }
 
 function saveDetail() {

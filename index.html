@@ -1,16 +1,5 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
 
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gamebox</title>
-    <link rel="stylesheet" href="./style.css">
-
-  </head>
-    
-  <body>
-  <div class="layout">
+<div class="layout">
   <aside class="sidebar">
     <div class="logo">
       <div class="logo-icon">🎮</div>
@@ -19,12 +8,12 @@
 
     <div class="nav-label">MENU PRINCIPAL</div>
     <button class="nav-btn active" data-page="home"><span>⌂</span> Início</button>
-    <button class="nav-btn" data-page="played"><span>✓</span> Jogados <b id="nav-played">0</b></button>
-    <button class="nav-btn" data-page="playing"><span>◉</span> Jogando <b id="nav-playing">0</b></button>
-    <button class="nav-btn" data-page="wishlist"><span>♡</span> Quero jogar <b id="nav-wishlist">0</b></button>
+    <button class="nav-btn" data-page="played"><span>✓</span> Histórias concluídas <b id="nav-played">0</b></button>
+    <button class="nav-btn" data-page="playing"><span>◉</span> Histórias em andamento <b id="nav-playing">0</b></button>
+    <button class="nav-btn" data-page="wishlist"><span>♡</span> Próximas aventuras <b id="nav-wishlist">0</b></button>
 
     <div class="nav-label">MINHA COLEÇÃO</div>
-    <button class="nav-btn" data-page="favorites"><span>★</span> Favoritos <b id="nav-favorites">0</b></button>
+    <button class="nav-btn" data-page="favorites"><span>★</span> Aventuras favoritas <b id="nav-favorites">0</b></button>
     <button class="nav-btn" data-page="all"><span>▦</span> Todos os jogos <b id="nav-all">0</b></button>
     <button class="nav-btn" data-page="stats"><span>▥</span> Estatísticas</button>
 
@@ -32,7 +21,7 @@
       <button class="nav-btn" data-page="backup">
         <span>↻</span> Backup e restauração
       </button>
-      <span>YOUR PERSONAL GAME LIBRARY</span>
+      <span>SUA BIBLIOTECA DE JOGOS</span>
       <small>GAMEBOX © 2026</small>
     </div>
   </aside>
@@ -54,10 +43,10 @@
       </div>
 
       <div class="stats">
-        <div class="stat"><div class="stat-icon">✓</div><div class="stat-number" id="total-played">0</div><div class="stat-name">Jogos jogados</div></div>
-        <div class="stat"><div class="stat-icon">◉</div><div class="stat-number" id="total-playing">0</div><div class="stat-name">Jogando agora</div></div>
-        <div class="stat"><div class="stat-icon">♡</div><div class="stat-number" id="total-wishlist">0</div><div class="stat-name">Quero jogar</div></div>
-        <div class="stat"><div class="stat-icon">★</div><div class="stat-number" id="total-favorites">0</div><div class="stat-name">Favoritos</div></div>
+        <button class="stat stat-link" type="button" onclick="showPage('played')"><div class="stat-icon">✓</div><div class="stat-number" id="total-played">0</div><div class="stat-name">Histórias concluídas</div></button>
+        <button class="stat stat-link" type="button" onclick="showPage('playing')"><div class="stat-icon">◉</div><div class="stat-number" id="total-playing">0</div><div class="stat-name">Histórias em andamento</div></button>
+        <button class="stat stat-link" type="button" onclick="showPage('wishlist')"><div class="stat-icon">♡</div><div class="stat-number" id="total-wishlist">0</div><div class="stat-name">Próximas aventuras</div></button>
+        <button class="stat stat-link" type="button" onclick="showPage('favorites')"><div class="stat-icon">★</div><div class="stat-number" id="total-favorites">0</div><div class="stat-name">Aventuras favoritas</div></button>
       </div>
 
       <div class="home-extra">
@@ -146,7 +135,7 @@
         <div class="backup-icon">↓</div>
         <div class="backup-card-content">
           <h2>Exportar biblioteca</h2>
-          <p>Baixe um arquivo com todos os seus jogos e informações cadastradas, incluindo avaliações, datas, horas, anotações, resenhas, capas e prints.</p>
+          <p>Baixe um arquivo com todos os seus jogos e informações cadastradas, incluindo avaliações, datas, horas, anotações, resenhas, conquistas, capas e prints.</p>
           <div class="backup-info">
             <span id="backup-game-count">0 jogos na biblioteca</span>
           </div>
@@ -203,7 +192,18 @@
 
     <form id="game-form">
       <div class="field"><label for="game-name">Nome do jogo *</label><input id="game-name" required placeholder="Ex: Red Dead Redemption 2"></div>
-      <div class="field"><label for="game-cover">URL da capa</label><input id="game-cover" placeholder="Cole o link da imagem"></div>
+      <div class="cover-finder field">
+        <label for="cover-search-input">Buscar capa automaticamente</label>
+        <div class="cover-search-row">
+          <input id="cover-search-input" type="search" placeholder="Digite o nome do jogo">
+          <button type="button" id="cover-search-btn" class="cover-search-btn">⌕ Buscar capas</button>
+        </div>
+        <p class="cover-help">Pesquise no catálogo e escolha a arte que preferir.</p>
+        <div id="cover-search-status" class="cover-search-status" role="status" aria-live="polite"></div>
+        <div id="cover-game-results" class="cover-game-results"></div>
+        <div id="cover-grid-results" class="cover-grid-results"></div>
+      </div>
+      <div class="field"><label for="game-cover">Ou adicione uma capa por URL</label><input id="game-cover" type="url" placeholder="Cole o link da imagem"></div>
 
       <div class="form-row">
         <div class="field"><label for="game-status">Status do jogo *</label>
@@ -218,7 +218,7 @@
             <option value="">Selecione</option>
             <option>PC</option><option>Steam</option><option>PlayStation 5</option>
             <option>PlayStation 4</option><option>Xbox Series X/S</option>
-            <option>Xbox One</option><option>Nintendo Switch</option><option>Mobile</option><option>Outra</option>
+            <option>Xbox One</option><option>Nintendo Switch</option><option>Epic Games</option><option>Mobile</option><option>Outra</option>
           </select>
         </div>
       </div>
@@ -240,7 +240,9 @@
         </div>
       </div>
 
-      <div class="field"><label for="game-genre">Gênero</label><input id="game-genre" placeholder="Ex: Aventura, RPG, Terror..."></div>
+      <div class="field"><label>Gêneros (selecione quantos quiser)</label><div class="genre-options" id="game-genre-options">
+<label><input type="checkbox" value="Ação"> Ação</label><label><input type="checkbox" value="Aventura"> Aventura</label><label><input type="checkbox" value="RPG"> RPG</label><label><input type="checkbox" value="Terror"> Terror</label><label><input type="checkbox" value="Tiro"> Tiro</label><label><input type="checkbox" value="Multiplayer"> Multiplayer</label><label><input type="checkbox" value="MOBA"> MOBA</label><label><input type="checkbox" value="Estratégia"> Estratégia</label><label><input type="checkbox" value="Simulação"> Simulação</label><label><input type="checkbox" value="Puzzle"> Puzzle</label><label><input type="checkbox" value="Plataforma"> Plataforma</label><label><input type="checkbox" value="Corrida"> Corrida</label><label><input type="checkbox" value="Esporte"> Esporte</label><label><input type="checkbox" value="Indie"> Indie</label><label><input type="checkbox" value="Outro"> Outro</label>
+</div></div>
       <div class="field"><label for="game-favorite">Favorito?</label>
         <select id="game-favorite"><option value="no">Não</option><option value="yes">Sim ★</option></select>
       </div>
@@ -252,8 +254,3 @@
     </form>
   </div>
 </div>
-    <script  src="./script.js"></script>
-
-  </body>
-  
-</html>
