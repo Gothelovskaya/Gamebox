@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamebox</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <div class="layout">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🎮</div>
+      <h2>Gamebox<span>.</span></h2>
+    </div>
+
+    <div class="nav-label">MENU PRINCIPAL</div>
+    <button class="nav-btn active" data-page="home"><span>⌂</span> Início</button>
+    <button class="nav-btn" data-page="played"><span>✓</span> Jogados <b id="nav-played">0</b></button>
+    <button class="nav-btn" data-page="playing"><span>◉</span> Jogando <b id="nav-playing">0</b></button>
+    <button class="nav-btn" data-page="wishlist"><span>♡</span> Quero jogar <b id="nav-wishlist">0</b></button>
+
+    <div class="nav-label">MINHA COLEÇÃO</div>
+    <button class="nav-btn" data-page="favorites"><span>★</span> Favoritos <b id="nav-favorites">0</b></button>
+    <button class="nav-btn" data-page="all"><span>▦</span> Todos os jogos <b id="nav-all">0</b></button>
+    <button class="nav-btn" data-page="stats"><span>▥</span> Estatísticas</button>
+
+    <div class="sidebar-bottom">
+      <button class="nav-btn" data-page="backup">
+        <span>↻</span> Backup e restauração
+      </button>
+      <span>YOUR PERSONAL GAME LIBRARY</span>
+      <small>GAMEBOX © 2026</small>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="breadcrumb">GAMEBOX / <span id="breadcrumb">INÍCIO</span></div>
+      <div class="top-actions">
+        <button class="add-btn" onclick="openModal()">+ Adicionar jogo</button>
+        <div class="avatar">G</div>
+      </div>
+    </header>
+
+    <section id="home-page">
+      <div class="welcome">
+        <p class="eyebrow">SUA COLEÇÃO PESSOAL</p>
+        <h1>Sua biblioteca gamer.</h1>
+        <p>Um espaço para guardar suas experiências e próximas aventuras.</p>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-icon">✓</div><div class="stat-number" id="total-played">0</div><div class="stat-name">Jogos jogados</div></div>
+        <div class="stat"><div class="stat-icon">◉</div><div class="stat-number" id="total-playing">0</div><div class="stat-name">Jogando agora</div></div>
+        <div class="stat"><div class="stat-icon">♡</div><div class="stat-number" id="total-wishlist">0</div><div class="stat-name">Quero jogar</div></div>
+        <div class="stat"><div class="stat-icon">★</div><div class="stat-number" id="total-favorites">0</div><div class="stat-name">Favoritos</div></div>
+      </div>
+
+      <div class="home-extra">
+        <div class="stat hours-stat">
+          <div class="stat-icon">⏱</div>
+          <div class="stat-name">Total de horas jogadas</div>
+          <div class="stat-number" id="home-total-hours">0h</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon">🎮</div>
+          <div class="stat-name">Jogos cadastrados</div>
+          <div class="stat-number" id="home-total-games">0</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div><h2>Adicionados recentemente</h2><p>Seus últimos registros na biblioteca.</p></div>
+        <button class="text-btn" onclick="showPage('all')">Ver biblioteca →</button>
+      </div>
+      <div class="feed" id="recent-feed"></div>
+    </section>
+
+    <section id="library-page" class="hidden">
+      <div class="page-heading">
+        <p class="eyebrow">MINHA COLEÇÃO</p>
+        <h1 id="library-title">Minha biblioteca</h1>
+        <p id="library-subtitle">Todos os seus jogos em um só lugar.</p>
+      </div>
+
+      <div class="library-toolbar">
+        <span id="result-count">0 jogos</span>
+        <div class="toolbar-controls">
+          <label class="search-wrap">
+            <span>⌕</span>
+            <input type="search" id="search" class="search" placeholder="Buscar jogo...">
+          </label>
+          <select id="platform-filter" class="filter-select">
+            <option value="">Todas as plataformas</option>
+          </select>
+          <select id="genre-filter" class="filter-select">
+            <option value="">Todos os gêneros</option>
+          </select>
+          <select id="sort-filter" class="filter-select">
+            <option value="recent">Mais recentes</option>
+            <option value="oldest">Mais antigos</option>
+            <option value="az">Nome A–Z</option>
+            <option value="za">Nome Z–A</option>
+            <option value="rating">Melhor avaliação</option>
+            <option value="hours">Mais horas</option>
+          </select>
+        </div>
+      </div>
+      <div class="games-grid" id="games-grid"></div>
+    </section>
+
+    <section id="stats-page" class="hidden">
+      <div class="page-heading">
+        <p class="eyebrow">SUA JORNADA</p>
+        <h1>Estatísticas</h1>
+        <p>Um resumo da sua trajetória gamer.</p>
+      </div>
+      <div class="stats detailed-stats">
+        <div class="stat"><div class="stat-icon">🎮</div><div class="stat-number" id="stats-games">0</div><div class="stat-name">Total de jogos</div></div>
+        <div class="stat"><div class="stat-icon">✓</div><div class="stat-number" id="stats-played">0</div><div class="stat-name">Jogados</div></div>
+        <div class="stat"><div class="stat-icon">⏱</div><div class="stat-number" id="stats-hours">0h</div><div class="stat-name">Horas jogadas</div></div>
+        <div class="stat"><div class="stat-icon">★</div><div class="stat-number" id="stats-rating">—</div><div class="stat-name">Média das notas</div></div>
+      </div>
+      <div class="content-section">
+        <h2>Jogos por plataforma</h2>
+        <div id="platform-stats" class="statistics-list"></div>
+      </div>
+      <div class="content-section">
+        <h2>Jogos por gênero</h2>
+        <div id="genre-stats" class="statistics-list"></div>
+      </div>
+    </section>
+
+    <section id="backup-page" class="hidden">
+      <div class="page-heading">
+        <p class="eyebrow">SEGURANÇA DA SUA COLEÇÃO</p>
+        <h1>Backup e restauração</h1>
+        <p>Guarde uma cópia da sua biblioteca ou restaure seus jogos quando precisar.</p>
+      </div>
+
+      <div class="backup-card">
+        <div class="backup-icon">↓</div>
+        <div class="backup-card-content">
+          <h2>Exportar biblioteca</h2>
+          <p>Baixe um arquivo com todos os seus jogos e informações cadastradas, incluindo avaliações, datas, horas, anotações, resenhas, capas e prints.</p>
+          <div class="backup-info">
+            <span id="backup-game-count">0 jogos na biblioteca</span>
+          </div>
+          <button class="add-btn" id="export-backup-btn" type="button">↓ Exportar backup</button>
+        </div>
+      </div>
+
+      <div class="backup-card">
+        <div class="backup-icon">↑</div>
+        <div class="backup-card-content">
+          <h2>Importar biblioteca</h2>
+          <p>Selecione um arquivo JSON exportado anteriormente pelo Gamebox.</p>
+
+          <label class="backup-file-label" for="backup-file">
+            <span>＋</span>
+            Escolher arquivo de backup
+          </label>
+          <input type="file" id="backup-file" accept=".json,application/json" hidden>
+          <p class="backup-file-name" id="backup-file-name">Nenhum arquivo selecionado.</p>
+
+          <div class="field backup-mode-field">
+            <label for="backup-mode">Como deseja importar?</label>
+            <select id="backup-mode">
+              <option value="merge">Mesclar com minha biblioteca atual</option>
+              <option value="replace">Substituir minha biblioteca atual</option>
+            </select>
+          </div>
+
+          <div class="backup-warning">
+            <strong>Antes de continuar:</strong>
+            <p id="backup-mode-description">Os jogos do backup serão adicionados à sua biblioteca. Registros com o mesmo ID serão ignorados, evitando duplicações.</p>
+          </div>
+
+          <button class="add-btn" id="import-backup-btn" type="button" disabled>↑ Importar backup</button>
+        </div>
+      </div>
+
+      <p class="notice">Seu backup é um arquivo local salvo no seu dispositivo. Recomendamos guardar uma cópia em um lugar seguro. Os dados da biblioteca ficam armazenados neste navegador.</p>
+    </section>
+
+    <section id="detail-page" class="hidden">
+      <button class="back-btn" onclick="backToLibrary()">← Voltar para biblioteca</button>
+      <div id="detail-content"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <div class="modal-heading">
+      <div><p class="eyebrow">MINHA COLEÇÃO</p><h2 id="modal-title">Adicionar jogo</h2></div>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+
+    <form id="game-form">
+      <div class="field"><label for="game-name">Nome do jogo *</label><input id="game-name" required placeholder="Ex: Red Dead Redemption 2"></div>
+      <div class="field"><label for="game-cover">URL da capa</label><input id="game-cover" placeholder="Cole o link da imagem"></div>
+
+      <div class="form-row">
+        <div class="field"><label for="game-status">Status do jogo *</label>
+          <select id="game-status">
+            <option value="played">Jogado</option>
+            <option value="playing">Jogando</option>
+            <option value="wishlist">Quero jogar</option>
+          </select>
+        </div>
+        <div class="field"><label for="game-platform">Plataforma</label>
+          <select id="game-platform">
+            <option value="">Selecione</option>
+            <option>PC</option><option>Steam</option><option>PlayStation 5</option>
+            <option>PlayStation 4</option><option>Xbox Series X/S</option>
+            <option>Xbox One</option><option>Nintendo Switch</option><option>Mobile</option><option>Outra</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field"><label for="game-start">Data de início</label><input type="date" id="game-start"></div>
+        <div class="field"><label for="game-end">Data de término</label><input type="date" id="game-end"></div>
+      </div>
+
+      <div class="form-row">
+        <div class="field"><label for="game-hours">Horas jogadas</label><input type="number" id="game-hours" min="0" step="0.5" placeholder="Ex: 25"></div>
+        <div class="field"><label for="game-rating">Nota pessoal</label>
+          <select id="game-rating">
+            <option value="0">Sem avaliação</option>
+            <option value="1">★ 1</option><option value="2">★★ 2</option>
+            <option value="3">★★★ 3</option><option value="4">★★★★ 4</option>
+            <option value="5">★★★★★ 5</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field"><label for="game-genre">Gênero</label><input id="game-genre" placeholder="Ex: Aventura, RPG, Terror..."></div>
+      <div class="field"><label for="game-favorite">Favorito?</label>
+        <select id="game-favorite"><option value="no">Não</option><option value="yes">Sim ★</option></select>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="cancel-btn" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="add-btn">Salvar jogo</button>
+      </div>
+    </form>
+  </div>
+</div>
+    <script  src="./script.js"></script>
+
+  </body>
+  
+</html>
