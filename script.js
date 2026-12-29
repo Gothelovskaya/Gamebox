@@ -3,7 +3,7 @@
  * Depois de publicar o Worker, substitua o texto abaixo pela URL dele.
  * Exemplo: https://gamebox-capas.seu-usuario.workers.dev
  */
-const COVER_API_BASE = 'COLE_A_URL_DO_SEU_WORKER_AQUI';
+const COVER_API_BASE = 'https://lingering-star-gamebox-capas.beatrizlaana.workers.dev';
 
 
 /* =====================================
