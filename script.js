@@ -1829,6 +1829,7 @@ function renderAccountPage() {
 async function saveProfile(event) {
   event.preventDefault();
   if (!authSession?.user || !gameboxSupabase) return;
+  const isCompletingFirstSetup = currentProfile?.profile_setup_completed !== true;
   const username = document.getElementById('profile-username').value.trim().toLowerCase();
   if (!/^[a-z0-9_]{3,24}$/.test(username)) {
     setFormStatus('profile-save-status', 'Use de 3 a 24 letras minúsculas, números ou _.', true);
@@ -1844,6 +1845,7 @@ async function saveProfile(event) {
       bio: document.getElementById('profile-bio').value.trim(),
       avatar_url: avatarUrl,
       is_public: document.getElementById('profile-is-public').checked,
+      profile_setup_completed: true,
       updated_at: new Date().toISOString()
     };
     const { data, error } = await gameboxSupabase.from('profiles').update(payload).eq('user_id', authSession.user.id).select().single();
@@ -1855,8 +1857,13 @@ async function saveProfile(event) {
     selectedAvatarObjectUrl = '';
     currentAvatarResolved = await resolveAvatarSource(data.avatar_url);
     updateAuthUI();
-    renderAccountPage();
-    setFormStatus('profile-save-status', 'Perfil salvo com sucesso.');
+    if (isCompletingFirstSetup) {
+      showPage('home');
+      setCloudStatus('Perfil configurado. Sua biblioteca está pronta!');
+    } else {
+      renderAccountPage();
+      setFormStatus('profile-save-status', 'Perfil salvo com sucesso.');
+    }
     if (previousAvatar?.startsWith('storage:') && previousAvatar !== data.avatar_url) {
       const oldPath = previousAvatar.slice(8);
       await gameboxSupabase.storage.from(AVATAR_BUCKET).remove([oldPath]).catch(() => {});
@@ -2129,8 +2136,16 @@ async function handleSignedInUser(session, force = false) {
     }
 
     update();
-    renderAccountPage();
-    setCloudStatus('Biblioteca carregada com sucesso.');
+
+    // Primeiro acesso: abre a configuração do perfil uma única vez.
+    // Nos próximos logins, sempre inicia na página principal da biblioteca.
+    if (currentProfile?.profile_setup_completed === true) {
+      showPage('home');
+      setCloudStatus('Biblioteca carregada com sucesso.');
+    } else {
+      showPage('account');
+      setCloudStatus('Finalize seu perfil para começar.');
+    }
   } catch (error) {
     // Permite que uma nova tentativa de login ou renovação tente carregar de novo.
     lastHandledAuthUser = null;
