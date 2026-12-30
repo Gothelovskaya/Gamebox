@@ -1,11 +1,22 @@
 <!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>GAMEBOX 2</title>
+    <link rel="stylesheet" href="./style.css">
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#101116">
   <title>Gamebox</title>
-  <link rel="stylesheet" href="./style.css?v=gamebox-posters-hidden-modals-20261230d">
+  <link rel="stylesheet" href="./style.css?v=gamebox-rounded-avatars-20261230a">
 </head>
 <body>
 <div id="landing-page" class="landing-page" aria-labelledby="landing-title">
@@ -253,7 +264,22 @@
           <div class="field"><label for="profile-username">Nome de usuário</label><input id="profile-username" minlength="3" maxlength="24" pattern="[a-z0-9_]+" required placeholder="seu_usuario"><small>Use de 3 a 24 letras minúsculas, números ou _.</small></div>
           <div class="field"><label for="profile-display-name">Nome de exibição</label><input id="profile-display-name" maxlength="60" placeholder="Como você quer aparecer"></div>
           <div class="field"><label for="profile-bio">Biografia</label><textarea id="profile-bio" maxlength="240" rows="3" placeholder="Conte um pouco sobre seu gosto por jogos..."></textarea></div>
-          <div class="field"><label for="profile-avatar">URL da foto de perfil (opcional)</label><input id="profile-avatar" type="url" placeholder="https://..."></div>
+          <div class="field profile-avatar-field">
+            <label>Avatar do perfil</label>
+            <div class="avatar-editor-row">
+              <div id="profile-avatar-preview" class="profile-avatar-preview" aria-label="Prévia do avatar"><span>G</span></div>
+              <div class="avatar-editor-actions">
+                <p>Escolha uma ilustração ou envie uma foto sua.</p>
+                <label class="avatar-upload-btn" for="profile-avatar-file">Enviar minha foto</label>
+                <input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                <button class="avatar-remove-btn" id="profile-avatar-remove" type="button" onclick="clearProfileAvatar()">Remover avatar</button>
+                <small>PNG, JPG ou WEBP · até 5 MB. O avatar será exibido em formato redondo.</small>
+              </div>
+            </div>
+            <div class="avatar-presets-heading"><strong>Avatares da Gamebox</strong><span>Escolha um favorito</span></div>
+            <div id="avatar-presets-grid" class="avatar-presets-grid" role="group" aria-label="Avatares disponíveis"></div>
+            <input id="profile-avatar" type="hidden" value="">
+          </div>
           <label class="profile-public-toggle"><input id="profile-is-public" type="checkbox"><span><strong>Deixar meu perfil público</strong><small>Visitantes poderão ver os jogos e resenhas que você cadastrou, além dos prints que escolher compartilhar.</small></span></label>
           <button class="add-btn" type="submit">Salvar perfil</button>
           <p id="profile-save-status" class="form-status" role="status"></p>
@@ -409,6 +435,11 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./script.js?v=gamebox-posters-hidden-modals-20261230d"></script>
+<script src="./script.js?v=gamebox-rounded-avatars-20261230a"></script>
 </body>
+</html>
+    <script  src="./script.js"></script>
+
+  </body>
+  
 </html>

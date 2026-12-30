@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -1649,4 +1648,137 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   .landing-poster figcaption { left: 9px; right: 9px; bottom: 9px; font-size: 9px; }
   .poster-left { transform: rotate(-15deg) translate(-77px, 12px); }
   .poster-right { transform: rotate(11deg) translate(74px, 7px); }
+}
+
+
+/* GAMEBOX — avatares circulares */
+.avatar-editor-row{display:flex;align-items:center;gap:16px;margin:10px 0 18px}
+.profile-avatar-preview{width:92px;height:92px;flex:0 0 92px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--panel2);border:2px solid var(--accent);color:var(--accent-light);font-size:28px;font-weight:700;box-shadow:0 0 0 4px rgba(165,138,245,.10)}
+.profile-avatar-preview img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar-editor-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.avatar-editor-actions p{width:100%;margin:0 0 2px;color:var(--muted);font-size:12px}
+.avatar-editor-actions small{width:100%;color:var(--muted);font-size:10px;line-height:1.5}
+.avatar-upload-btn,.avatar-remove-btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
+.avatar-upload-btn{background:var(--accent);color:#191422;border-color:transparent}
+.avatar-upload-btn:hover{background:#bba9ff}
+.avatar-remove-btn:hover{border-color:var(--accent);color:var(--accent-light)}
+.avatar-presets-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 12px}
+.avatar-presets-heading strong{font-size:12px}
+.avatar-presets-heading span{font-size:10px;color:var(--muted)}
+.avatar-presets-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;padding:3px 1px 8px}
+.avatar-preset-option{appearance:none;min-width:0;padding:0;border:2px solid transparent;background:transparent;border-radius:50%;aspect-ratio:1;cursor:pointer;position:relative;transition:border-color .18s,transform .18s,box-shadow .18s}
+.avatar-preset-option img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;border:1px solid rgba(255,255,255,.10)}
+.avatar-preset-option:hover{transform:translateY(-2px);border-color:rgba(194,177,255,.65)}
+.avatar-preset-option.is-selected{border-color:var(--accent-light);box-shadow:0 0 0 3px rgba(165,138,245,.18);transform:scale(1.04)}
+.avatar-preset-option:focus-visible{outline:2px solid var(--accent-light);outline-offset:3px}
+.avatar-preset-option::after{content:'✓';position:absolute;right:-2px;bottom:-2px;width:19px;height:19px;border-radius:50%;display:none;place-items:center;background:var(--accent);color:#191422;font-size:12px;font-weight:900;border:2px solid var(--panel)}
+.avatar-preset-option.is-selected::after{display:grid}
+.account-avatar img,.public-profile-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+@media(max-width:760px){
+ .avatar-editor-row{align-items:flex-start;gap:13px}
+ .profile-avatar-preview{width:76px;height:76px;flex-basis:76px}
+ .avatar-presets-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:340px}
+ .avatar-presets-heading{align-items:flex-start;flex-direction:column;gap:4px}
+}
+
+
+/* AVATAR PERSONALIZADO: manter proporção e recortar em círculo sem deformar a foto */
+.profile-avatar-preview {
+  width: 92px;
+  height: 92px;
+  min-width: 92px;
+  min-height: 92px;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 92px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.profile-avatar-preview > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  border-radius: 50% !important;
+  flex: none !important;
+}
+.account-avatar {
+  width: 37px;
+  height: 37px;
+  min-width: 37px;
+  min-height: 37px;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 37px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.account-avatar > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  border-radius: 50% !important;
+  flex: none !important;
+}
+.public-profile-avatar {
+  width: 92px;
+  height: 92px;
+  min-width: 92px;
+  min-height: 92px;
+  aspect-ratio: 1 / 1;
+  flex: 0 0 92px;
+  object-fit: cover;
+  object-position: center center;
+  overflow: hidden;
+  border-radius: 50%;
+}
+.public-profile-avatar > img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  aspect-ratio: 1 / 1 !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  border-radius: 50% !important;
+}
+@media (max-width: 760px) {
+  .profile-avatar-preview {
+    width: 76px; height: 76px; min-width: 76px; min-height: 76px;
+    flex-basis: 76px;
+  }
+  .public-profile-avatar {
+    width: 68px; height: 68px; min-width: 68px; min-height: 68px;
+    flex-basis: 68px;
+  }
+}
+
+/* GAMEBOX — avatar da conta um pouco maior nas páginas da biblioteca */
+.account-avatar {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  flex: 0 0 44px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+}
+.account-avatar > img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border-radius: 50% !important;
 }
