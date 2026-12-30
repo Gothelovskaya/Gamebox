@@ -548,23 +548,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:560px){.achievement-item{padding:11px;gap:8px}.achievement-remove{padding:6px 7px}}
 
 
-/* BUSCA AUTOMÁTICA DE CAPAS */
-.cover-search-row { display:flex; gap:8px; align-items:stretch; }
-.cover-search-row input { flex:1; min-width:0; }
-.cover-search-btn {
-  flex-shrink:0; border:1px solid #51436b; background:#292333; color:#d2c5ff;
-  border-radius:8px; padding:0 13px; font-size:11px; font-weight:700;
-}
-.cover-search-btn:hover { border-color:var(--accent); background:#332a43; }
-.cover-search-btn:disabled { opacity:.55; cursor:wait; }
+/* BUSCA AUTOMÁTICA DE CAPAS — SUGESTÕES AO DIGITAR */
+.game-name-field { position:relative; }
 .cover-help { color:var(--muted); font-size:10px; margin:7px 0 0; line-height:1.5; }
-.cover-search-status { color:var(--muted); font-size:11px; line-height:1.5; margin-top:9px; }
-.cover-game-results { display:flex; flex-wrap:wrap; gap:7px; margin-top:9px; }
-.cover-game-option {
-  border:1px solid var(--border); background:#22232e; color:#d8d3e5;
-  padding:8px 10px; border-radius:8px; font-size:10px; text-align:left;
+.cover-search-status { color:var(--muted); font-size:11px; line-height:1.5; margin-top:8px; }
+.cover-search-status.is-error { color:#e9a3a3; }
+.cover-game-results {
+  display:flex; flex-direction:column; gap:4px; margin-top:8px; padding:5px;
+  border:1px solid var(--border); border-radius:9px; background:#15151f;
+  max-height:220px; overflow-y:auto;
 }
-.cover-game-option:hover,.cover-game-option.active { border-color:var(--accent); color:#fff; background:#30283e; }
+.cover-game-results[hidden] { display:none !important; }
+.cover-game-option {
+  width:100%; border:1px solid transparent; background:transparent; color:#ded9e9;
+  padding:10px 11px; border-radius:7px; font-size:11px; text-align:left; cursor:pointer;
+}
+.cover-game-option:hover,.cover-game-option.active,.cover-game-option:focus-visible {
+  border-color:var(--accent); color:#fff; background:#30283e; outline:none;
+}
 .cover-grid-results {
   display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin-top:12px;
 }
@@ -576,7 +577,606 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .cover-choice img { display:block; width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:5px; background:#292633; }
 .cover-choice span { display:block; font-size:9px; padding:5px 1px 2px; }
 @media (max-width:520px) {
-  .cover-search-row { flex-direction:column; }
-  .cover-search-btn { padding:11px; }
   .cover-grid-results { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+
+
+/* =====================================================
+   GAMEBOX RESPONSIVA — CELULAR E TABLET
+   Mantém a navegação desktop e cria uma experiência móvel própria.
+===================================================== */
+.mobile-nav,
+.mobile-more-menu {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+    min-width: 320px;
+  }
+
+  .sidebar {
+    display: none !important;
+  }
+
+  .layout {
+    display: block;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .main {
+    width: 100%;
+    margin-left: 0;
+    padding: 20px 16px calc(104px + env(safe-area-inset-bottom));
+    min-width: 0;
+  }
+
+  .topbar {
+    margin-bottom: 27px;
+    gap: 8px;
+  }
+
+  .breadcrumb {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px;
+    letter-spacing: .7px;
+  }
+
+  .top-actions {
+    flex: 0 0 auto;
+    gap: 7px;
+  }
+
+  .top-actions .add-btn,
+  .top-actions .avatar {
+    display: none;
+  }
+
+  .welcome {
+    margin-bottom: 24px;
+  }
+
+  .welcome h1,
+  .page-heading h1 {
+    font-size: clamp(23px, 6vw, 28px);
+    line-height: 1.15;
+  }
+
+  .welcome > p:last-child,
+  .page-heading > p:last-child {
+    font-size: 12px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+
+  .stat {
+    padding: 14px;
+    border-radius: 11px;
+  }
+
+  .stat-number {
+    font-size: 25px;
+    margin-top: 11px;
+  }
+
+  .stat-name {
+    font-size: 10px;
+    line-height: 1.45;
+  }
+
+  .home-extra {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 32px;
+  }
+
+  .home-extra .stat-number {
+    margin-top: 8px;
+  }
+
+  .section-head {
+    align-items: flex-end;
+    margin-bottom: 13px;
+  }
+
+  .section-head h2 {
+    font-size: 15px;
+  }
+
+  .section-head p {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .text-btn {
+    font-size: 10px;
+    padding: 6px 0;
+  }
+
+  #recent-feed.feed {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .recent-card-info {
+    padding: 8px 8px 10px;
+  }
+
+  .recent-card-info strong {
+    font-size: 10px;
+  }
+
+  .recent-card-info span {
+    font-size: 9px;
+  }
+
+  .library-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 11px;
+    margin: 18px 0 15px;
+  }
+
+  .toolbar-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  .search-wrap {
+    width: 100%;
+    min-width: 0;
+    grid-column: 1 / -1;
+  }
+
+  .search {
+    font-size: 16px;
+  }
+
+  .filter-select {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding: 11px 9px;
+    font-size: 11px;
+  }
+
+  .games-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px 10px;
+  }
+
+  .game-name {
+    margin-top: 7px;
+    font-size: 11px;
+  }
+
+  .game-status,
+  .game-hours {
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  .game-actions {
+    gap: 5px;
+    margin-top: 7px;
+  }
+
+  .small-btn {
+    padding: 7px 8px;
+    font-size: 9px;
+  }
+
+  .detail-hero {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .detail-title {
+    font-size: 20px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .subtitle {
+    font-size: 11px;
+  }
+
+  .detail-meta {
+    gap: 6px;
+    margin: 10px 0;
+  }
+
+  .detail-pill {
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+
+  .detail-dates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .detail-box {
+    padding: 10px;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .detail-box small {
+    font-size: 8px;
+  }
+
+  .detail-section {
+    margin-top: 25px;
+  }
+
+  .detail-review {
+    padding: 14px;
+    font-size: 12px;
+  }
+
+  .prints-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .detail-edit-actions {
+    gap: 7px;
+  }
+
+  .detail-edit-actions button {
+    flex: 1 1 auto;
+    padding: 11px 10px;
+  }
+
+  .content-section {
+    padding: 15px;
+    margin-top: 15px;
+  }
+
+  .detailed-stats .stat {
+    min-width: 0;
+  }
+
+  .backup-card {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .backup-card p {
+    font-size: 11px;
+    line-height: 1.65;
+  }
+
+  .backup-card .add-btn,
+  .backup-card-content > .add-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .modal-bg {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: none;
+    max-height: 92vh;
+    max-height: 92dvh;
+    padding: 20px 17px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 19px 19px 0 0;
+    border-bottom: 0;
+  }
+
+  .modal-heading {
+    margin-bottom: 17px;
+  }
+
+  .modal-heading h2 {
+    font-size: 19px;
+  }
+
+  .field {
+    margin-bottom: 13px;
+  }
+
+  .field label {
+    font-size: 11px;
+  }
+
+  .field input,
+  .field select,
+  .field textarea,
+  .backup-mode-field select {
+    min-height: 44px;
+    padding: 11px 12px;
+    font-size: 16px;
+  }
+
+  .field textarea {
+    min-height: 92px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .genre-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .genre-options label {
+    min-height: 40px;
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  .genre-options input {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+  }
+
+  .modal-footer {
+    position: sticky;
+    bottom: -18px;
+    padding: 12px 0 calc(4px + env(safe-area-inset-bottom));
+    margin: 14px 0 0;
+    background: linear-gradient(180deg, rgba(27,27,37,.92), #1b1b25 24%);
+  }
+
+  .modal-footer button {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .cover-grid-results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .cover-game-results {
+    max-height: 185px;
+  }
+
+  .cover-game-option {
+    min-height: 42px;
+    font-size: 12px;
+  }
+
+  .cover-choice span {
+    font-size: 8px;
+    overflow-wrap: anywhere;
+  }
+
+  .achievement-editor {
+    padding: 13px;
+  }
+
+  .achievement-item {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .achievement-remove {
+    min-height: 36px;
+  }
+
+  .mobile-nav {
+    position: fixed;
+    z-index: 8;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    min-height: calc(66px + env(safe-area-inset-bottom));
+    padding: 6px 7px calc(6px + env(safe-area-inset-bottom));
+    background: rgba(21, 22, 29, .96);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .mobile-nav .mobile-nav-item {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 5px 2px;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 10px;
+    background: transparent;
+    color: #aaa9b6;
+    font-size: 9px;
+    text-align: center;
+  }
+
+  .mobile-nav .mobile-nav-item > span {
+    font-size: 18px;
+    line-height: 1.1;
+  }
+
+  .mobile-nav .mobile-nav-item small,
+  .mobile-nav-add small {
+    display: block;
+    font-size: 9px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .mobile-nav .mobile-nav-item.active {
+    color: var(--accent-light);
+    background: rgba(165, 138, 245, .09);
+  }
+
+  .mobile-nav-add {
+    justify-self: center;
+    width: 48px;
+    min-height: 48px;
+    padding: 3px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--accent-light);
+  }
+
+  .mobile-nav-add > span {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #191422;
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .mobile-more-menu {
+    position: fixed;
+    z-index: 9;
+    left: 12px;
+    right: 12px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    background: rgba(25, 26, 34, .98);
+    box-shadow: 0 12px 40px rgba(0,0,0,.38);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .mobile-more-menu.hidden {
+    display: none !important;
+  }
+
+  .mobile-more-item {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px;
+    gap: 8px;
+    font-size: 10px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-more-item span:first-child {
+    flex: 0 0 auto;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 430px) {
+  .main {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+
+  .stats .stat {
+    padding: 12px;
+  }
+
+  .stats .stat-number {
+    font-size: 23px;
+  }
+
+  #recent-feed.feed {
+    gap: 7px;
+  }
+
+  .recent-card-info {
+    padding: 7px 6px 9px;
+  }
+
+  .recent-card-info strong {
+    font-size: 9px;
+  }
+
+  .games-grid {
+    gap: 12px 8px;
+  }
+
+  .detail-hero {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  .detail-title {
+    font-size: 18px;
+  }
+
+  .detail-dates {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .backup-card {
+    display: block;
+  }
+
+  .backup-icon {
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  .games-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+
+  #recent-feed.feed {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mobile-more-menu {
+    grid-template-columns: 1fr;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-card:hover .poster,
+  .stat:hover,
+  .recent-card:hover {
+    transform: none;
+  }
 }

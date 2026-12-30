@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#101116">
   <title>Gamebox</title>
   <link rel="stylesheet" href="./style.css">
@@ -192,6 +192,32 @@
   </main>
 </div>
 
+<nav class="mobile-nav" aria-label="Navegação principal">
+  <button type="button" class="nav-btn mobile-nav-item" data-page="home" aria-label="Início">
+    <span aria-hidden="true">⌂</span><small>Início</small>
+  </button>
+  <button type="button" class="nav-btn mobile-nav-item" data-page="all" aria-label="Biblioteca">
+    <span aria-hidden="true">▦</span><small>Jogos</small>
+  </button>
+  <button type="button" class="mobile-nav-add" onclick="openModal()" aria-label="Adicionar jogo">
+    <span aria-hidden="true">＋</span><small>Adicionar</small>
+  </button>
+  <button type="button" class="nav-btn mobile-nav-item" data-page="favorites" aria-label="Favoritos">
+    <span aria-hidden="true">★</span><small>Favoritos</small>
+  </button>
+  <button type="button" class="mobile-nav-item mobile-more-toggle" id="mobile-more-toggle" aria-expanded="false" aria-controls="mobile-more-menu" onclick="toggleMobileMore()">
+    <span aria-hidden="true">•••</span><small>Mais</small>
+  </button>
+</nav>
+
+<div class="mobile-more-menu hidden" id="mobile-more-menu" aria-label="Mais opções de navegação">
+  <button type="button" class="nav-btn mobile-more-item" data-page="played"><span>✓</span> Histórias concluídas</button>
+  <button type="button" class="nav-btn mobile-more-item" data-page="playing"><span>◉</span> Histórias em andamento</button>
+  <button type="button" class="nav-btn mobile-more-item" data-page="wishlist"><span>♡</span> Próximas aventuras</button>
+  <button type="button" class="nav-btn mobile-more-item" data-page="stats"><span>▥</span> Estatísticas</button>
+  <button type="button" class="nav-btn mobile-more-item" data-page="backup"><span>↻</span> Backup e restauração</button>
+</div>
+
 <div class="modal-bg" id="modal-bg">
   <div class="modal">
     <div class="modal-heading">
@@ -200,16 +226,12 @@
     </div>
 
     <form id="game-form">
-      <div class="field"><label for="game-name">Nome do jogo *</label><input id="game-name" required placeholder="Ex: Red Dead Redemption 2"></div>
-      <div class="cover-finder field">
-        <label for="cover-search-input">Buscar capa automaticamente</label>
-        <div class="cover-search-row">
-          <input id="cover-search-input" type="search" placeholder="Digite o nome do jogo">
-          <button type="button" id="cover-search-btn" class="cover-search-btn">⌕ Buscar capas</button>
-        </div>
-        <p class="cover-help">Pesquise no catálogo e escolha a arte que preferir.</p>
+      <div class="field game-name-field">
+        <label for="game-name">Nome do jogo *</label>
+        <input id="game-name" required placeholder="Comece a digitar o nome do jogo" autocomplete="off" aria-autocomplete="list" aria-controls="cover-game-results">
+        <p class="cover-help">Digite o nome e escolha uma das sugestões para ver as capas disponíveis.</p>
         <div id="cover-search-status" class="cover-search-status" role="status" aria-live="polite"></div>
-        <div id="cover-game-results" class="cover-game-results"></div>
+        <div id="cover-game-results" class="cover-game-results" role="listbox" aria-label="Jogos encontrados" hidden></div>
         <div id="cover-grid-results" class="cover-grid-results"></div>
       </div>
       <div class="field"><label for="game-cover">Ou adicione uma capa por URL</label><input id="game-cover" type="url" placeholder="Cole o link da imagem"></div>

@@ -195,8 +195,24 @@ function syncExperienceFields() {
 
 /* NAVEGAÇÃO */
 
+function toggleMobileMore(forceOpen) {
+  const menu = document.getElementById('mobile-more-menu');
+  const toggle = document.getElementById('mobile-more-toggle');
+  if (!menu || !toggle) return;
+
+  const shouldOpen = typeof forceOpen === 'boolean'
+    ? forceOpen
+    : menu.classList.contains('hidden');
+
+  menu.classList.toggle('hidden', !shouldOpen);
+  toggle.setAttribute('aria-expanded', String(shouldOpen));
+  toggle.classList.toggle('active', shouldOpen || ['played', 'playing', 'wishlist', 'stats', 'backup'].includes(currentPage));
+}
+
 function showPage(page) {
   if (!pageNames[page]) return;
+
+  toggleMobileMore(false);
 
   currentPage = page;
   detailId = null;
@@ -217,6 +233,11 @@ function showPage(page) {
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.page === page);
   });
+
+  const mobileMoreToggle = document.getElementById('mobile-more-toggle');
+  if (mobileMoreToggle) {
+    mobileMoreToggle.classList.toggle('active', ['played', 'playing', 'wishlist', 'stats', 'backup'].includes(page));
+  }
 
   if (['all', 'played', 'playing', 'wishlist', 'favorites'].includes(page)) {
     document.getElementById('library-title').textContent = pageNames[page];
@@ -241,7 +262,12 @@ function backToLibrary() {
   showPage('all');
 }
 
-/* BUSCA AUTOMÁTICA DE CAPAS — STEAMGRIDDB VIA CLOUDFLARE WORKER */
+/* BUSCA AUTOMÁTICA DE CAPAS — AUTOCOMPLETE STEAMGRIDDB VIA CLOUDFLARE WORKER */
+let coverSearchTimer = null;
+let coverSearchRequestId = 0;
+let activeAutocompleteIndex = -1;
+let selectedAutoCoverUrl = '';
+
 function getCoverApiBase() {
   const value = String(COVER_API_BASE || '').trim();
   if (!value.startsWith('https://') || value.includes('COLE_A_URL')) return '';
@@ -249,13 +275,23 @@ function getCoverApiBase() {
 }
 
 function clearCoverSearch() {
-  const search = document.getElementById('cover-search-input');
+  if (coverSearchTimer) clearTimeout(coverSearchTimer);
+  coverSearchTimer = null;
+  coverSearchRequestId++;
+  activeAutocompleteIndex = -1;
+  selectedAutoCoverUrl = '';
+
   const status = document.getElementById('cover-search-status');
   const gamesBox = document.getElementById('cover-game-results');
   const gridsBox = document.getElementById('cover-grid-results');
-  if (search) search.value = '';
-  if (status) status.textContent = '';
-  if (gamesBox) gamesBox.innerHTML = '';
+  if (status) {
+    status.textContent = '';
+    status.classList.remove('is-error');
+  }
+  if (gamesBox) {
+    gamesBox.innerHTML = '';
+    gamesBox.hidden = true;
+  }
   if (gridsBox) gridsBox.innerHTML = '';
 }
 
@@ -266,63 +302,130 @@ function setCoverSearchStatus(message, isError = false) {
   status.classList.toggle('is-error', Boolean(isError));
 }
 
-async function searchGameCovers() {
-  const apiBase = getCoverApiBase();
-  const input = document.getElementById('cover-search-input');
-  const gameName = document.getElementById('game-name');
-  const button = document.getElementById('cover-search-btn');
-  const term = (input?.value || gameName?.value || '').trim();
+function handleGameNameInput() {
+  const input = document.getElementById('game-name');
   const gameResults = document.getElementById('cover-game-results');
   const gridResults = document.getElementById('cover-grid-results');
+  if (!input || !gameResults || !gridResults) return;
 
-  if (!apiBase) {
-    setCoverSearchStatus('A busca automática ainda precisa ser conectada. Primeiro vamos configurar o serviço seguro de capas.');
-    return;
-  }
-  if (term.length < 2) {
-    setCoverSearchStatus('Digite pelo menos 2 caracteres para pesquisar.', true);
-    return;
-  }
-
+  if (coverSearchTimer) clearTimeout(coverSearchTimer);
+  const requestId = ++coverSearchRequestId;
+  activeAutocompleteIndex = -1;
   gameResults.innerHTML = '';
+  gameResults.hidden = true;
   gridResults.innerHTML = '';
-  button.disabled = true;
-  setCoverSearchStatus('Pesquisando jogos...');
+
+  const coverInput = document.getElementById('game-cover');
+  if (selectedAutoCoverUrl && coverInput && coverInput.value.trim() === selectedAutoCoverUrl) {
+    coverInput.value = '';
+  }
+  selectedAutoCoverUrl = '';
+
+  const term = input.value.trim();
+  if (term.length < 2) {
+    setCoverSearchStatus('Digite pelo menos 2 letras para procurar o jogo.');
+    return;
+  }
+
+  setCoverSearchStatus('Procurando jogos...');
+  coverSearchTimer = setTimeout(() => searchGameCovers(term, requestId), 450);
+}
+
+async function searchGameCovers(term, requestId) {
+  const apiBase = getCoverApiBase();
+  const gameResults = document.getElementById('cover-game-results');
+  if (!apiBase) {
+    if (requestId === coverSearchRequestId) {
+      setCoverSearchStatus('A busca automática ainda não está conectada. Você também pode adicionar uma capa por URL. ', true);
+    }
+    return;
+  }
 
   try {
     const response = await fetch(`${apiBase}/search?term=${encodeURIComponent(term)}`);
     const payload = await response.json().catch(() => ({}));
+    if (requestId !== coverSearchRequestId) return;
     if (!response.ok) throw new Error(payload.error || `Erro ${response.status} ao pesquisar.`);
 
-    const matches = Array.isArray(payload.games) ? payload.games : [];
+    const matches = Array.isArray(payload.games) ? payload.games.slice(0, 8) : [];
+    gameResults.innerHTML = '';
     if (!matches.length) {
-      setCoverSearchStatus('Não encontrei esse jogo no catálogo. Tente outro nome ou use a URL manual.');
+      gameResults.hidden = true;
+      setCoverSearchStatus('Não encontrei esse jogo. Tente outro nome ou adicione uma capa por URL.');
       return;
     }
 
-    setCoverSearchStatus('Escolha a versão correta do jogo para ver as capas disponíveis:');
+    setCoverSearchStatus('Selecione o jogo correto para ver as capas:');
+    gameResults.hidden = false;
     matches.forEach((game, index) => {
       const option = document.createElement('button');
       option.type = 'button';
       option.className = 'cover-game-option';
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
       option.textContent = game.name;
-      option.addEventListener('click', () => {
-        document.querySelectorAll('.cover-game-option').forEach(item => item.classList.remove('active'));
-        option.classList.add('active');
-        loadCoverOptions(game.id, game.name);
-      });
+      option.addEventListener('click', () => selectCoverGame(game));
       gameResults.appendChild(option);
       if (index === 0) option.dataset.first = 'true';
     });
   } catch (error) {
+    if (requestId !== coverSearchRequestId) return;
     console.error('Erro na busca de capas:', error);
-    setCoverSearchStatus(error.message || 'Não foi possível buscar capas. Confira a configuração do serviço.', true);
-  } finally {
-    button.disabled = false;
+    gameResults.hidden = true;
+    setCoverSearchStatus(error.message || 'Não foi possível buscar jogos. Tente novamente ou use a URL manual.', true);
   }
 }
 
+function selectCoverGame(game) {
+  const input = document.getElementById('game-name');
+  const gameResults = document.getElementById('cover-game-results');
+  if (!game || !/^\d+$/.test(String(game.id))) return;
+
+  if (input) input.value = game.name;
+  if (gameResults) {
+    gameResults.hidden = true;
+    gameResults.innerHTML = '';
+  }
+  if (coverSearchTimer) clearTimeout(coverSearchTimer);
+  coverSearchRequestId++;
+  activeAutocompleteIndex = -1;
+  loadCoverOptions(game.id, game.name);
+}
+
+function handleGameNameKeydown(event) {
+  const gameResults = document.getElementById('cover-game-results');
+  if (!gameResults || gameResults.hidden) return;
+  const options = [...gameResults.querySelectorAll('.cover-game-option')];
+  if (!options.length) return;
+
+  if (event.key === 'ArrowDown') {
+    event.preventDefault();
+    activeAutocompleteIndex = (activeAutocompleteIndex + 1) % options.length;
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault();
+    activeAutocompleteIndex = activeAutocompleteIndex <= 0 ? options.length - 1 : activeAutocompleteIndex - 1;
+  } else if (event.key === 'Enter') {
+    event.preventDefault();
+    const index = activeAutocompleteIndex >= 0 ? activeAutocompleteIndex : 0;
+    options[index].click();
+    return;
+  } else if (event.key === 'Escape') {
+    gameResults.hidden = true;
+    activeAutocompleteIndex = -1;
+    return;
+  } else {
+    return;
+  }
+
+  options.forEach((option, index) => {
+    const active = index === activeAutocompleteIndex;
+    option.classList.toggle('active', active);
+    option.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+}
+
 async function loadCoverOptions(gameId, gameName) {
+  const requestId = ++coverSearchRequestId;
   const apiBase = getCoverApiBase();
   const gridResults = document.getElementById('cover-grid-results');
   if (!apiBase || !/^\d+$/.test(String(gameId))) return;
@@ -333,6 +436,7 @@ async function loadCoverOptions(gameId, gameName) {
   try {
     const response = await fetch(`${apiBase}/grids?gameId=${encodeURIComponent(gameId)}`);
     const payload = await response.json().catch(() => ({}));
+    if (requestId !== coverSearchRequestId) return;
     if (!response.ok) throw new Error(payload.error || `Erro ${response.status} ao carregar capas.`);
 
     const grids = Array.isArray(payload.grids) ? payload.grids : [];
@@ -365,25 +469,23 @@ async function loadCoverOptions(gameId, gameName) {
         document.querySelectorAll('.cover-choice').forEach(item => item.classList.remove('selected'));
         choice.classList.add('selected');
         document.getElementById('game-cover').value = imageUrl;
+        selectedAutoCoverUrl = imageUrl;
         setCoverSearchStatus('Capa selecionada! Ela será salva quando você salvar o jogo.');
       });
       gridResults.appendChild(choice);
     });
   } catch (error) {
+    if (requestId !== coverSearchRequestId) return;
     console.error('Erro ao carregar capas:', error);
     setCoverSearchStatus(error.message || 'Não foi possível carregar as capas.', true);
   }
 }
 
-const coverSearchButton = document.getElementById('cover-search-btn');
-if (coverSearchButton) coverSearchButton.addEventListener('click', searchGameCovers);
-const coverSearchInput = document.getElementById('cover-search-input');
-if (coverSearchInput) coverSearchInput.addEventListener('keydown', event => {
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    searchGameCovers();
-  }
-});
+const gameNameInput = document.getElementById('game-name');
+if (gameNameInput) {
+  gameNameInput.addEventListener('input', handleGameNameInput);
+  gameNameInput.addEventListener('keydown', handleGameNameKeydown);
+}
 
 /* CADASTRO E EDIÇÃO */
 
@@ -399,7 +501,6 @@ function openModal(id = null) {
     if (!g) return;
 
     document.getElementById('game-name').value = g.name;
-    document.getElementById('cover-search-input').value = g.name;
     document.getElementById('game-cover').value = g.cover || '';
     document.getElementById('game-status').value = g.status;
     document.getElementById('game-start').value = g.start || '';
