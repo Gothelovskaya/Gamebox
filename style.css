@@ -1180,3 +1180,28 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     transform: none;
   }
 }
+
+
+/* CORREÇÃO MOBILE — reforça a troca do menu lateral pela navegação inferior.
+   O parâmetro de versão no HTML também força o navegador a baixar este CSS novamente. */
+@media screen and (max-width: 760px) {
+  html body .layout > aside.sidebar {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    pointer-events: none !important;
+  }
+
+  html body .layout > main.main {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  html body > nav.mobile-nav {
+    display: grid !important;
+  }
+}
