@@ -16,7 +16,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#101116">
   <title>Gamebox</title>
-  <link rel="stylesheet" href="./style.css?v=gamebox-rounded-avatars-20261230a">
+  <link rel="stylesheet" href="./style.css?v=gamebox-popular-marquee-20261230">
 </head>
 <body>
 <div id="landing-page" class="landing-page" aria-labelledby="landing-title">
@@ -35,30 +35,69 @@
         <h1 id="landing-title">Jogos, histórias e aventuras <span>em um só lugar.</span></h1>
         <p class="landing-description">Organize os jogos que você concluiu, acompanhe suas próximas aventuras, guarde resenhas e capturas de tela e compartilhe sua coleção.</p>
         <div class="landing-cta-row">
-          <button class="landing-signup" type="button" onclick="openAuthModal('signup')">Criar minha Gamebox <span aria-hidden="true">→</span></button>
+          <button class="landing-signup" type="button" onclick="openAuthModal('signup')">Criar minha Gamebox <span aria-hidden="true">▶︎</span></button>
           <button class="landing-secondary" type="button" onclick="openAuthModal('login')">Já tenho uma conta</button>
         </div>
         <p class="landing-footnote">Gratuito para começar · Sua biblioteca fica na sua conta</p>
       </div>
-      <div class="landing-art" aria-label="Capas de jogos em destaque">
-        <div class="landing-art-glow"></div>
-        <figure class="landing-poster poster-left">
-          <img src="https://cdn2.steamgriddb.com/grid/9f09d090567e6dddb7a0acc1017904bf.png" alt="Capa de The Witcher 3: Wild Hunt" loading="eager" decoding="async">
-          <figcaption>The Witcher 3</figcaption>
-        </figure>
-        <figure class="landing-poster poster-right">
-          <img src="https://cdn2.steamgriddb.com/grid/bd2ecc8fb696d46f1c651c1813e33fd3.jpg" alt="Capa de Red Dead Redemption II" loading="eager" decoding="async">
-          <figcaption>Red Dead Redemption II</figcaption>
-        </figure>
-        <figure class="landing-poster poster-center">
-          <img src="https://steamcdn-a.akamaihd.net/steam/apps/990080/library_600x900_2x.jpg" alt="Capa de Hogwarts Legacy" loading="eager" decoding="async">
-          <figcaption>Hogwarts Legacy</figcaption>
-        </figure>
-      </div>
+      <section class="landing-gallery" aria-label="Jogos populares">
+        <div class="landing-gallery-heading">
+          <span class="eyebrow">JOGOS POPULARES</span>
+          <span class="landing-gallery-note">Uma pequena amostra de grandes aventuras</span>
+        </div>
+        <div class="landing-marquee" tabindex="0" aria-label="Faixa animada de capas de jogos populares">
+          <div class="landing-marquee-track">
+            <div class="landing-marquee-group">
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/413150/library_600x900_2x.jpg" alt="Capa de Stardew Valley" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/413150/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/292030/library_600x900_2x.jpg" alt="Capa de The Witcher 3: Wild Hunt" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/292030/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1174180/library_600x900_2x.jpg" alt="Capa de Red Dead Redemption 2" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1174180/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/990080/library_600x900_2x.jpg" alt="Capa de Hogwarts Legacy" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/990080/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/812140/library_600x900_2x.jpg" alt="Capa de Assassin’s Creed Odyssey" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/812140/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1091500/library_600x900_2x.jpg" alt="Capa de Cyberpunk 2077" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1091500/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1245620/library_600x900_2x.jpg" alt="Capa de Elden Ring" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1245620/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/271590/library_600x900_2x.jpg" alt="Capa de Grand Theft Auto V" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/271590/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1222670/library_600x900_2x.jpg" alt="Capa de The Sims 4" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1222670/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1086940/library_600x900_2x.jpg" alt="Capa de Baldur’s Gate 3" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1086940/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1593500/library_600x900_2x.jpg" alt="Capa de God of War" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1593500/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/2050650/library_600x900_2x.jpg" alt="Capa de Resident Evil 4" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/2050650/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1332010/library_600x900_2x.jpg" alt="Capa de Stray" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1332010/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/367520/library_600x900_2x.jpg" alt="Capa de Hollow Knight" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/367520/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1145360/library_600x900_2x.jpg" alt="Capa de Hades" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1145360/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/105600/library_600x900_2x.jpg" alt="Capa de Terraria" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/105600/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/620/library_600x900_2x.jpg" alt="Capa de Portal 2" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/620/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/936790/library_600x900_2x.jpg" alt="Capa de Life is Strange: True Colors" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/936790/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/489830/library_600x900_2x.jpg" alt="Capa de The Elder Scrolls V: Skyrim Special Edition" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/489830/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/814380/library_600x900_2x.jpg" alt="Capa de Sekiro: Shadows Die Twice" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/814380/library_600x900_2x.jpg'"></figure>
+            </div>
+            <div class="landing-marquee-group" aria-hidden="true">
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/413150/library_600x900_2x.jpg" alt="Capa de Stardew Valley" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/413150/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/292030/library_600x900_2x.jpg" alt="Capa de The Witcher 3: Wild Hunt" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/292030/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1174180/library_600x900_2x.jpg" alt="Capa de Red Dead Redemption 2" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1174180/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/990080/library_600x900_2x.jpg" alt="Capa de Hogwarts Legacy" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/990080/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/812140/library_600x900_2x.jpg" alt="Capa de Assassin’s Creed Odyssey" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/812140/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1091500/library_600x900_2x.jpg" alt="Capa de Cyberpunk 2077" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1091500/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1245620/library_600x900_2x.jpg" alt="Capa de Elden Ring" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1245620/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/271590/library_600x900_2x.jpg" alt="Capa de Grand Theft Auto V" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/271590/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1222670/library_600x900_2x.jpg" alt="Capa de The Sims 4" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1222670/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1086940/library_600x900_2x.jpg" alt="Capa de Baldur’s Gate 3" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1086940/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1593500/library_600x900_2x.jpg" alt="Capa de God of War" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1593500/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/2050650/library_600x900_2x.jpg" alt="Capa de Resident Evil 4" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/2050650/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1332010/library_600x900_2x.jpg" alt="Capa de Stray" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1332010/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/367520/library_600x900_2x.jpg" alt="Capa de Hollow Knight" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/367520/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/1145360/library_600x900_2x.jpg" alt="Capa de Hades" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/1145360/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/105600/library_600x900_2x.jpg" alt="Capa de Terraria" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/105600/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/620/library_600x900_2x.jpg" alt="Capa de Portal 2" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/620/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/936790/library_600x900_2x.jpg" alt="Capa de Life is Strange: True Colors" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/936790/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/489830/library_600x900_2x.jpg" alt="Capa de The Elder Scrolls V: Skyrim Special Edition" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/489830/library_600x900_2x.jpg'"></figure>
+            <figure class="landing-poster"><img src="https://steamcdn-a.akamaihd.net/steam/apps/814380/library_600x900_2x.jpg" alt="Capa de Sekiro: Shadows Die Twice" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='https://cdn.akamai.steamstatic.com/steam/apps/814380/library_600x900_2x.jpg'"></figure>
+            </div>
+          </div>
+        </div>
+      </section>
     </section>
 
     <section class="landing-features" aria-label="Recursos da Gamebox">
-      <article class="landing-feature"><span class="feature-icon">▦</span><div><h2>Organize sua coleção</h2><p>Jogos concluídos, em andamento, favoritos e próximas aventuras.</p></div></article>
+      <article class="landing-feature"><span class="feature-icon">☰</span><div><h2>Organize sua coleção</h2><p>Jogos concluídos, em andamento, favoritos e próximas aventuras.</p></div></article>
       <article class="landing-feature"><span class="feature-icon">✎</span><div><h2>Registre suas experiências</h2><p>Resenhas, anotações, conquistas e prints dos seus momentos favoritos.</p></div></article>
       <article class="landing-feature"><span class="feature-icon">↗</span><div><h2>Compartilhe seu perfil</h2><p>Mostre sua biblioteca e escolha quais capturas de tela ficam públicas.</p></div></article>
     </section>
@@ -280,7 +319,7 @@
             <div id="avatar-presets-grid" class="avatar-presets-grid" role="group" aria-label="Avatares disponíveis"></div>
             <input id="profile-avatar" type="hidden" value="">
           </div>
-          <label class="profile-public-toggle"><input id="profile-is-public" type="checkbox"><span><strong>Deixar meu perfil público</strong><small>Visitantes poderão ver os jogos e resenhas que você cadastrou, além dos prints que escolher compartilhar.</small></span></label>
+          <label class="profile-public-toggle"><input id="profile-is-public" type="checkbox"><span><strong>Deixar meu perfil público</strong><small>Visitantes poderão ver os jogos da sua biblioteca e as capturas de tela que você escolher compartilhar.</small></span></label>
           <button class="add-btn" type="submit">Salvar perfil</button>
           <p id="profile-save-status" class="form-status" role="status"></p>
         </form>
@@ -420,7 +459,7 @@
         </div>
       </div>
 
-      <div class="field"><label>Gêneros (selecione quantos quiser)</label><div class="genre-options" id="game-genre-options">
+      <div class="field"><label>Gêneros <span class="genre-label-hint">— toque para selecionar</span></label><div class="genre-options" id="game-genre-options">
 <label><input type="checkbox" value="Ação"> Ação</label><label><input type="checkbox" value="Aventura"> Aventura</label><label><input type="checkbox" value="RPG"> RPG</label><label><input type="checkbox" value="Terror"> Terror</label><label><input type="checkbox" value="Tiro"> Tiro</label><label><input type="checkbox" value="Multiplayer"> Multiplayer</label><label><input type="checkbox" value="MOBA"> MOBA</label><label><input type="checkbox" value="Estratégia"> Estratégia</label><label><input type="checkbox" value="Simulação"> Simulação</label><label><input type="checkbox" value="Puzzle"> Puzzle</label><label><input type="checkbox" value="Plataforma"> Plataforma</label><label><input type="checkbox" value="Corrida"> Corrida</label><label><input type="checkbox" value="Esporte"> Esporte</label><label><input type="checkbox" value="Indie"> Indie</label><label><input type="checkbox" value="Outro"> Outro</label>
 </div></div>
       <div class="field"><label for="game-favorite">Favorito?</label>
@@ -435,7 +474,7 @@
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./script.js?v=gamebox-rounded-avatars-20261230a"></script>
+<script src="./script.js?v=gamebox-public-achievements-20261230b"></script>
 </body>
 </html>
     <script  src="./script.js"></script>

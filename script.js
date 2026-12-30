@@ -306,11 +306,14 @@ function normalizeGame(g, index = 0) {
     notes: g.notes || '',
     achievements: Array.isArray(g.achievements)
       ? g.achievements.map(item => typeof item === 'string'
-          ? { name: item.trim(), description: '', unlocked: false }
+          ? { name: item.trim(), description: '', unlocked: true, isPublic: false }
           : {
               name: String(item?.name || '').trim(),
               description: String(item?.description || ''),
-              unlocked: Boolean(item?.unlocked)
+              // Toda conquista cadastrada representa algo que a pessoa já desbloqueou.
+              unlocked: true,
+              // Conquistas antigas continuam privadas até a pessoa escolher compartilhá-las.
+              isPublic: Boolean(item?.isPublic ?? item?.is_public)
             }
         ).filter(item => item.name)
       : [],
@@ -402,31 +405,32 @@ function formatHours(value) {
 
 function achievementCount(game) {
   const achievements = Array.isArray(game.achievements) ? game.achievements : [];
-  return {
-    total: achievements.length,
-    unlocked: achievements.filter(item => item.unlocked).length
-  };
+  return { total: achievements.length };
 }
 
 function renderAchievementList(game, editable = false) {
   const achievements = Array.isArray(game.achievements) ? game.achievements : [];
   if (!achievements.length) {
-    return '<div class="achievement-empty">Nenhuma conquista cadastrada ainda. Adicione as conquistas que deseja acompanhar.</div>';
+    return '<div class="achievement-empty">Nenhuma conquista cadastrada ainda. Adicione as conquistas que você já desbloqueou.</div>';
   }
 
   return achievements.map((item, index) => `
     <div class="achievement-item ${item.unlocked ? 'is-unlocked' : ''}">
       <div class="achievement-main">
-        ${editable
-          ? `<input class="achievement-check" type="checkbox" aria-label="Marcar ${escapeHTML(item.name)} como desbloqueada" ${item.unlocked ? 'checked' : ''} onchange="toggleAchievement(${index}, this.checked)">`
-          : `<span class="achievement-icon" aria-hidden="true">${item.unlocked ? '🏆' : '🔒'}</span>`}
+        <span class="achievement-icon" aria-hidden="true">🏆</span>
         <div class="achievement-copy">
           <strong>${escapeHTML(item.name)}</strong>
           ${item.description ? `<p>${escapeHTML(item.description)}</p>` : ''}
-          <span class="achievement-state">${item.unlocked ? 'Desbloqueada' : 'Ainda não desbloqueada'}</span>
+          <span class="achievement-state">Conquista registrada</span>
         </div>
       </div>
-      ${editable ? `<button type="button" class="achievement-remove" onclick="removeAchievement(${index})" aria-label="Remover conquista">Remover</button>` : ''}
+      ${editable ? `
+        <div class="achievement-actions">
+          <button type="button" class="achievement-share-toggle ${item.isPublic ? 'is-public' : ''}" onclick="toggleAchievementPublic(${index})" aria-pressed="${item.isPublic ? 'true' : 'false'}">
+            ${item.isPublic ? '✓ Visível no perfil' : 'Compartilhar no perfil'}
+          </button>
+          <button type="button" class="achievement-remove" onclick="removeAchievement(${index})" aria-label="Remover conquista">Remover</button>
+        </div>` : ''}
     </div>
   `).join('');
 }
@@ -744,10 +748,23 @@ if (gameNameInput) {
 
 /* CADASTRO E EDIÇÃO */
 
+function refreshGenreOptionStyles() {
+  document.querySelectorAll('#game-genre-options label').forEach(label => {
+    const input = label.querySelector('input[type="checkbox"]');
+    label.classList.toggle('is-selected', Boolean(input?.checked));
+  });
+}
+
+const genreOptionsRoot = document.getElementById('game-genre-options');
+if (genreOptionsRoot) {
+  genreOptionsRoot.addEventListener('change', refreshGenreOptionStyles);
+}
+
 function openModal(id = null) {
   editingId = id;
   document.getElementById('game-form').reset();
   clearCoverSearch();
+  refreshGenreOptionStyles();
 
   document.getElementById('modal-title').textContent = id ? 'Editar jogo' : 'Adicionar jogo';
 
@@ -762,6 +779,7 @@ function openModal(id = null) {
     document.getElementById('game-end').value = g.end || '';
     document.getElementById('game-rating').value = g.rating || 0;
     document.querySelectorAll('#game-genre-options input').forEach(box => { box.checked = (Array.isArray(g.genre) ? g.genre : String(g.genre || '').split(',').map(x => x.trim())).includes(box.value); });
+    refreshGenreOptionStyles();
     document.getElementById('game-platform').value = g.platform || '';
     document.getElementById('game-hours').value = g.hours || '';
     document.getElementById('game-favorite').value = g.favorite ? 'yes' : 'no';
@@ -1099,13 +1117,26 @@ function openGameDetail(id) {
 
     <div class="detail-section">
       <div class="section-head">
-        <div><h2>Conquistas 🏆</h2><p>Acompanhe as conquistas deste jogo.</p></div>
-        <span class="tag">${achievementCount(g).unlocked}/${achievementCount(g).total}</span>
+        <div><h2>Conquistas 🏆</h2><p>Adicione as conquistas que você já desbloqueou. Cada registro é contado automaticamente.</p></div>
+        <span class="tag">${achievementCount(g).total} ${achievementCount(g).total === 1 ? 'conquista' : 'conquistas'}</span>
       </div>
-      ${achievementCount(g).total
-        ? `<div class="achievement-progress"><span style="width:${Math.round(achievementCount(g).unlocked / achievementCount(g).total * 100)}%"></span></div>`
-        : ''}
-      <div class="achievement-list">${renderAchievementList(g)}</div>
+      <button type="button" class="upload-btn achievement-add-trigger" onclick="toggleAchievementForm()">＋ Adicionar conquista</button>
+      <div id="achievement-add-form" class="achievement-add-form hidden">
+        <div class="field">
+          <label for="achievement-name">Nome da conquista</label>
+          <input id="achievement-name" type="text" maxlength="90" placeholder="Ex.: Mestre explorador">
+        </div>
+        <div class="field">
+          <label for="achievement-description">Descrição (opcional)</label>
+          <textarea id="achievement-description" maxlength="240" rows="2" placeholder="O que é preciso fazer para conseguir?" style="min-height:65px"></textarea>
+        </div>
+        <div class="achievement-form-actions">
+          <button type="button" class="add-btn" onclick="addAchievement()">Salvar conquista</button>
+          <button type="button" class="cancel-btn" onclick="toggleAchievementForm(false)">Cancelar</button>
+        </div>
+      </div>
+      <div class="achievement-list">${renderAchievementList(g, true)}</div>
+      <p class="notice">Cada conquista adicionada já é considerada desbloqueada. Todas começam privadas; use “Compartilhar no perfil” somente nas que deseja tornar públicas.</p>
     </div>
 
     <div class="detail-section">
@@ -1134,11 +1165,19 @@ function openGameDetail(id) {
       <button class="cancel-btn" onclick="editGame('${String(g.id)}')">Editar cadastro</button>
       <button class="cancel-btn" onclick="removeGame('${String(g.id)}')">Excluir jogo</button>
     </div>
-    <p class="notice">Anotações e conquistas são privadas. Os prints só aparecem no perfil quando você os compartilha e seu perfil está público.</p>
+    <p class="notice">Anotações permanecem privadas. Conquistas e prints só aparecem no perfil quando você os compartilha e seu perfil está público.</p>
   `;
 
   document.getElementById('print-upload').addEventListener('change', uploadPrints);
   window.scrollTo(0, 0);
+}
+
+function toggleAchievementForm(forceOpen) {
+  const form = document.getElementById('achievement-add-form');
+  if (!form) return;
+  const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : form.classList.contains('hidden');
+  form.classList.toggle('hidden', !shouldOpen);
+  if (shouldOpen) document.getElementById('achievement-name')?.focus();
 }
 
 /* EDIÇÃO DA EXPERIÊNCIA */
@@ -1173,23 +1212,6 @@ function editDetail() {
         <textarea id="edit-notes" style="min-height:130px" placeholder="Momentos especiais, curiosidades e lembranças...">${escapeHTML(g.notes || '')}</textarea>
       </div>
 
-      <div class="detail-section achievement-editor">
-        <div class="section-head">
-          <div><h2>Conquistas 🏆</h2><p>Adicione e marque as conquistas que desbloqueou.</p></div>
-          <span class="tag">${achievementCount(g).unlocked}/${achievementCount(g).total}</span>
-        </div>
-        <div class="field">
-          <label for="achievement-name">Nome da conquista</label>
-          <input id="achievement-name" type="text" maxlength="90" placeholder="Ex.: Mestre explorador">
-        </div>
-        <div class="field">
-          <label for="achievement-description">Descrição (opcional)</label>
-          <textarea id="achievement-description" maxlength="240" rows="2" placeholder="O que é preciso fazer para conseguir?" style="min-height:65px"></textarea>
-        </div>
-        <button type="button" class="add-btn" onclick="addAchievement()">+ Adicionar conquista</button>
-        <div class="achievement-list">${renderAchievementList(g, true)}</div>
-      </div>
-
       <button class="add-btn" onclick="saveDetail()">Salvar experiência</button>
       <button class="cancel-btn" style="margin-left:8px" onclick="openGameDetail('${String(g.id)}')">Cancelar</button>
     </div>
@@ -1215,20 +1237,18 @@ function addAchievement() {
 
   syncExperienceFields();
   if (!Array.isArray(g.achievements)) g.achievements = [];
-  g.achievements.push({ name, description, unlocked: false });
+  g.achievements.push({ name, description, unlocked: true, isPublic: false });
 
   save();
-  editDetail();
+  openGameDetail(detailId);
 }
 
-function toggleAchievement(index, unlocked) {
+function toggleAchievementPublic(index) {
   const g = getGame(detailId);
   if (!g || !Array.isArray(g.achievements) || !g.achievements[index]) return;
-
-  syncExperienceFields();
-  g.achievements[index].unlocked = Boolean(unlocked);
+  g.achievements[index].isPublic = !Boolean(g.achievements[index].isPublic);
   save();
-  editDetail();
+  openGameDetail(detailId);
 }
 
 function removeAchievement(index) {
@@ -1240,7 +1260,7 @@ function removeAchievement(index) {
   syncExperienceFields();
   g.achievements.splice(index, 1);
   save();
-  editDetail();
+  openGameDetail(detailId);
 }
 
 function saveDetail() {
@@ -2140,6 +2160,49 @@ function publicGameCard(game) {
   return `<article class="public-game-card">${cover ? `<img src="${escapeHTML(cover)}" alt="${escapeHTML(game.name)}" loading="lazy">` : '<div class="poster poster-placeholder">🎮</div>'}<strong>${escapeHTML(game.name)}</strong><small>${escapeHTML(pageNames[game.status] || game.status || '')}${game.rating ? ` · ${'★'.repeat(game.rating)}` : ''}</small><small>${escapeHTML([game.platform, ...genres].filter(Boolean).join(' · '))}</small></article>`;
 }
 
+function openPublicPrintLightbox(src, gameName) {
+  if (!src) return;
+  document.getElementById('public-print-lightbox')?.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'public-print-lightbox';
+  overlay.className = 'public-print-lightbox';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', `Captura de ${gameName || 'jogo'}`);
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.className = 'public-print-lightbox-close';
+  closeButton.setAttribute('aria-label', 'Fechar imagem');
+  closeButton.textContent = '×';
+
+  const image = document.createElement('img');
+  image.src = src;
+  image.alt = `Captura de ${gameName || 'jogo'}`;
+
+  const caption = document.createElement('p');
+  caption.className = 'public-print-lightbox-caption';
+  caption.textContent = gameName || '';
+
+  const close = () => {
+    overlay.remove();
+    document.removeEventListener('keydown', onKeyDown);
+  };
+  const onKeyDown = event => {
+    if (event.key === 'Escape') close();
+  };
+
+  closeButton.addEventListener('click', close);
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay) close();
+  });
+  document.addEventListener('keydown', onKeyDown);
+  overlay.append(closeButton, image, caption);
+  document.body.appendChild(overlay);
+  closeButton.focus();
+}
+
 async function loadPublicProfile(username) {
   showPublicProfileShell();
   const content = document.getElementById('public-profile-content');
@@ -2155,16 +2218,49 @@ async function loadPublicProfile(username) {
       content.innerHTML = '<div class="public-profile-error">Este perfil não existe ou está privado.</div>';
       return;
     }
-    const [{ data: profileGames, error: gamesError }, { data: publicPrints, error: printsError }] = await Promise.all([
+    const [
+      { data: profileGames, error: gamesError },
+      { data: publicPrints, error: printsError },
+      { data: publicAchievements, error: achievementsError }
+    ] = await Promise.all([
       gameboxSupabase.from('public_games').select('*').eq('username', profile.username).order('created_at_ms', { ascending: false, nullsFirst: false }),
-      gameboxSupabase.from('public_game_prints').select('*').eq('username', profile.username).order('created_at', { ascending: false })
+      gameboxSupabase.from('public_game_prints').select('*').eq('username', profile.username).order('created_at', { ascending: false }),
+      gameboxSupabase.from('public_game_achievements').select('*').eq('username', profile.username).order('game_name').order('position')
     ]);
     if (gamesError) throw gamesError;
     if (printsError) throw printsError;
+    // A view ausente só significa que a migração opcional ainda não foi executada.
+    // Mantemos favoritos, prints e biblioteca funcionando enquanto isso.
+    const achievementsViewMissing = achievementsError && /public_game_achievements|does not exist|not found|schema cache/i.test(String(achievementsError.message || achievementsError.details || ''));
+    if (achievementsError && !achievementsViewMissing) throw achievementsError;
     const list = profileGames || [];
-    const favorites = list.filter(game => game.is_favorite);
-    const recent = [...list].sort((a,b) => (Number(b.created_at_ms)||0) - (Number(a.created_at_ms)||0)).slice(0,6);
-    const reviewed = list.filter(game => String(game.review || '').trim());
+    // Os favoritos são exibidos em uma seção própria no perfil público.
+    // A view public_games já disponibiliza a coluna is_favorite.
+    const favoriteGames = list.filter(game => Boolean(game.is_favorite));
+    const favoriteMarkup = favoriteGames.map(publicGameCard).join('');
+    const achievementGroups = new Map();
+    (publicAchievements || []).forEach(item => {
+      const key = String(item.game_id || item.game_name || 'game');
+      if (!achievementGroups.has(key)) {
+        achievementGroups.set(key, { gameName: item.game_name || 'Jogo', items: [] });
+      }
+      achievementGroups.get(key).items.push(item);
+    });
+    const sharedAchievementMarkup = [...achievementGroups.values()].map(group => `
+      <article class="public-achievement-game">
+        <h3>${escapeHTML(group.gameName)}</h3>
+        <div class="public-achievement-list">
+          ${group.items.map(item => `
+            <div class="public-achievement-item is-unlocked">
+              <span class="public-achievement-icon" aria-hidden="true">🏆</span>
+              <div><strong>${escapeHTML(item.achievement_name || 'Conquista')}</strong>
+              ${item.description ? `<p>${escapeHTML(item.description)}</p>` : ''}
+              <small>Desbloqueada</small></div>
+            </div>
+          `).join('')}
+        </div>
+      </article>
+    `).join('');
     let printMarkup = '';
     if (publicPrints?.length) {
       const paths = publicPrints.map(item => item.storage_path);
@@ -2173,29 +2269,24 @@ async function loadPublicProfile(username) {
       const signedMap = new Map((signed || []).map(item => [item.path, item.signedUrl]));
       printMarkup = publicPrints.map(item => {
         const src = signedMap.get(item.storage_path);
-        return src ? `<article class="public-print-card"><img src="${escapeHTML(src)}" loading="lazy" alt="Captura de ${escapeHTML(item.game_name)}"><small>${escapeHTML(item.game_name)}</small></article>` : '';
+        return src ? `<button type="button" class="public-print-card" data-public-print-src="${escapeHTML(src)}" data-public-print-game="${escapeHTML(item.game_name || '')}" aria-label="Ampliar captura de ${escapeHTML(item.game_name || 'jogo')}"><img src="${escapeHTML(src)}" loading="lazy" alt="Captura de ${escapeHTML(item.game_name || 'jogo')}"><small>${escapeHTML(item.game_name || 'Captura de tela')}</small></button>` : '';
       }).join('');
     }
     const avatar = await resolveAvatarSource(profile.avatar_url);
-    const countStatus = status => list.filter(game => game.status === status).length;
     content.innerHTML = `
       <header class="public-profile-header">
         ${avatar ? `<img class="public-profile-avatar" src="${escapeHTML(avatar)}" alt="Foto de ${escapeHTML(profile.display_name || profile.username)}">` : `<div class="public-profile-avatar">${escapeHTML((profile.display_name || profile.username).slice(0,1).toUpperCase())}</div>`}
         <div><h1>${escapeHTML(profile.display_name || profile.username)}</h1><div class="public-profile-username">@${escapeHTML(profile.username)}</div>${profile.bio ? `<p class="public-profile-bio">${escapeHTML(profile.bio)}</p>` : ''}</div>
       </header>
-      <div class="public-profile-stats">
-        <div class="public-profile-stat"><strong>${list.length}</strong><span>Jogos</span></div>
-        <div class="public-profile-stat"><strong>${countStatus('played')}</strong><span>Histórias concluídas</span></div>
-        <div class="public-profile-stat"><strong>${countStatus('playing')}</strong><span>Em andamento</span></div>
-        <div class="public-profile-stat"><strong>${favorites.length}</strong><span>Favoritos</span></div>
-      </div>
-      ${favorites.length ? `<section class="public-section"><h2>Aventuras favoritas</h2><p>Jogos escolhidos para ficar em destaque.</p><div class="public-game-grid">${favorites.map(publicGameCard).join('')}</div></section>` : ''}
-      ${recent.length ? `<section class="public-section"><h2>Adicionados recentemente</h2><p>As últimas aventuras desta biblioteca.</p><div class="public-game-grid">${recent.map(publicGameCard).join('')}</div></section>` : ''}
-      ${reviewed.length ? `<section class="public-section"><h2>Resenhas</h2><p>Opiniões registradas sobre os jogos.</p><div class="public-review-list">${reviewed.map(game => `<article class="public-review-card"><h3>${escapeHTML(game.name)} ${game.rating ? `· ${'★'.repeat(game.rating)}` : ''}</h3><p>${escapeHTML(game.review)}</p></article>`).join('')}</div></section>` : ''}
-      ${printMarkup ? `<section class="public-section"><h2>Capturas de tela 📸</h2><p>Prints que esta pessoa escolheu compartilhar.</p><div class="public-prints-grid">${printMarkup}</div></section>` : ''}
-      <section class="public-section"><h2>Biblioteca completa</h2><p>${list.length} jogo(s) na coleção.</p><div class="public-game-grid">${list.map(publicGameCard).join('') || '<div class="public-profile-error">Esta biblioteca ainda não possui jogos públicos.</div>'}</div></section>
-      <p class="notice">Perfil público da Gamebox. Anotações e conquistas pessoais não são exibidas.</p>
+      <section class="public-section public-profile-favorites-section"><h2>Favoritos ⭐</h2><p>Os jogos que esta pessoa marcou como favoritos.</p><div class="public-game-grid">${favoriteMarkup || '<div class="public-profile-empty">Esta pessoa ainda não marcou jogos como favoritos.</div>'}</div></section>
+      ${sharedAchievementMarkup ? `<section class="public-section public-profile-achievements-section"><h2>Conquistas compartilhadas 🏆</h2><p>Conquistas que esta pessoa escolheu mostrar.</p><div class="public-achievement-groups">${sharedAchievementMarkup}</div></section>` : ''}
+      <section class="public-section public-profile-prints-section"><h2>Capturas de tela 📸</h2><p>Prints que esta pessoa escolheu compartilhar. Clique em uma imagem para ampliar.</p><div class="public-prints-grid">${printMarkup || '<div class="public-profile-empty">Esta pessoa ainda não compartilhou capturas de tela.</div>'}</div></section>
+      <section class="public-section"><h2>Biblioteca</h2><p>${list.length} jogo(s) na coleção.</p><div class="public-game-grid">${list.map(publicGameCard).join('') || '<div class="public-profile-empty">Esta biblioteca ainda não possui jogos públicos.</div>'}</div></section>
+      <p class="notice">Perfil público da Gamebox. São exibidos os favoritos, as conquistas e as capturas de tela que a pessoa escolheu compartilhar, além da biblioteca.</p>
     `;
+    content.querySelectorAll('.public-print-card[data-public-print-src]').forEach(button => {
+      button.addEventListener('click', () => openPublicPrintLightbox(button.dataset.publicPrintSrc, button.dataset.publicPrintGame));
+    });
   } catch (error) {
     console.error('Erro ao abrir perfil público:', error);
     content.innerHTML = `<div class="public-profile-error">Não foi possível carregar este perfil. ${escapeHTML(error.message || '')}</div>`;
