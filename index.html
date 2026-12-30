@@ -5,14 +5,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#101116">
   <title>Gamebox</title>
-  <link rel="stylesheet" href="./style.css?v=mobile-more-border-fix-20261230">
+  <link rel="stylesheet" href="./style.css?v=gamebox-posters-hidden-modals-20261230d">
 </head>
 <body>
-<div class="layout">
+<div id="landing-page" class="landing-page" aria-labelledby="landing-title">
+  <header class="landing-header">
+    <a class="gamebox-brand" href="./" aria-label="Gamebox - página inicial"><span class="brand-mark">🎮</span><span>Gamebox</span></a>
+    <nav class="landing-header-actions" aria-label="Acesso à conta">
+      <button class="landing-login" type="button" onclick="openAuthModal('login')">Entrar</button>
+      <button class="landing-signup small" type="button" onclick="openAuthModal('signup')">Criar conta</button>
+    </nav>
+  </header>
+
+  <main class="landing-main">
+    <section class="landing-hero">
+      <div class="landing-copy">
+        <p class="eyebrow">SUA JORNADA NOS JOGOS</p>
+        <h1 id="landing-title">Jogos, histórias e aventuras <span>em um só lugar.</span></h1>
+        <p class="landing-description">Organize os jogos que você concluiu, acompanhe suas próximas aventuras, guarde resenhas e capturas de tela e compartilhe sua coleção.</p>
+        <div class="landing-cta-row">
+          <button class="landing-signup" type="button" onclick="openAuthModal('signup')">Criar minha Gamebox <span aria-hidden="true">→</span></button>
+          <button class="landing-secondary" type="button" onclick="openAuthModal('login')">Já tenho uma conta</button>
+        </div>
+        <p class="landing-footnote">Gratuito para começar · Sua biblioteca fica na sua conta</p>
+      </div>
+      <div class="landing-art" aria-label="Capas de jogos em destaque">
+        <div class="landing-art-glow"></div>
+        <figure class="landing-poster poster-left">
+          <img src="https://cdn2.steamgriddb.com/grid/9f09d090567e6dddb7a0acc1017904bf.png" alt="Capa de The Witcher 3: Wild Hunt" loading="eager" decoding="async">
+          <figcaption>The Witcher 3</figcaption>
+        </figure>
+        <figure class="landing-poster poster-right">
+          <img src="https://cdn2.steamgriddb.com/grid/bd2ecc8fb696d46f1c651c1813e33fd3.jpg" alt="Capa de Red Dead Redemption II" loading="eager" decoding="async">
+          <figcaption>Red Dead Redemption II</figcaption>
+        </figure>
+        <figure class="landing-poster poster-center">
+          <img src="https://steamcdn-a.akamaihd.net/steam/apps/990080/library_600x900_2x.jpg" alt="Capa de Hogwarts Legacy" loading="eager" decoding="async">
+          <figcaption>Hogwarts Legacy</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="landing-features" aria-label="Recursos da Gamebox">
+      <article class="landing-feature"><span class="feature-icon">▦</span><div><h2>Organize sua coleção</h2><p>Jogos concluídos, em andamento, favoritos e próximas aventuras.</p></div></article>
+      <article class="landing-feature"><span class="feature-icon">✎</span><div><h2>Registre suas experiências</h2><p>Resenhas, anotações, conquistas e prints dos seus momentos favoritos.</p></div></article>
+      <article class="landing-feature"><span class="feature-icon">↗</span><div><h2>Compartilhe seu perfil</h2><p>Mostre sua biblioteca e escolha quais capturas de tela ficam públicas.</p></div></article>
+    </section>
+  </main>
+  <footer class="landing-footer"><span>SUA BIBLIOTECA DE JOGOS</span><span>GAMEBOX © 2026</span></footer>
+</div>
+
+<div class="layout hidden">
   <aside class="sidebar">
     <div class="logo">
       <div class="logo-icon">🎮</div>
-      <h2>Gamebox<span>.</span></h2>
+      <h2>Gamebox</h2>
     </div>
 
     <div class="nav-label">MENU PRINCIPAL</div>
@@ -25,6 +72,7 @@
     <button class="nav-btn" data-page="favorites"><span>★</span> Aventuras favoritas <b id="nav-favorites">0</b></button>
     <button class="nav-btn" data-page="all"><span>▦</span> Todos os jogos <b id="nav-all">0</b></button>
     <button class="nav-btn" data-page="stats"><span>▥</span> Estatísticas</button>
+    <button class="nav-btn" data-page="account"><span>♙</span> Meu perfil</button>
 
     <div class="sidebar-bottom">
       <button class="nav-btn" data-page="backup">
@@ -39,8 +87,10 @@
     <header class="topbar">
       <div class="breadcrumb">GAMEBOX / <span id="breadcrumb">INÍCIO</span></div>
       <div class="top-actions">
-        <button class="add-btn" onclick="openModal()">+ Adicionar jogo</button>
-        <div class="avatar">G</div>
+        <button class="add-btn" onclick="openModal()" id="top-add-game">+ Adicionar jogo</button>
+        <button class="account-login-btn" id="auth-open-btn" type="button" onclick="openAuthModal()">Entrar</button>
+        <span id="cloud-sync-status" class="cloud-sync-status" role="status" aria-live="polite"></span>
+        <button class="avatar account-avatar hidden" id="account-profile-btn" type="button" onclick="showPage('account')" aria-label="Minha conta"><span id="account-avatar-label">G</span></button>
       </div>
     </header>
 
@@ -182,7 +232,42 @@
         </div>
       </div>
 
-      <p class="notice">Seu backup é um arquivo local salvo no seu dispositivo. Recomendamos guardar uma cópia em um lugar seguro. Os dados da biblioteca ficam armazenados neste navegador.</p>
+      <p class="notice">Recomendamos guardar uma cópia do backup em um lugar seguro. Quando você entra na sua conta Gamebox, a biblioteca também é sincronizada com o banco de dados online.</p>
+    </section>
+
+    <section id="account-page" class="hidden">
+      <div class="page-heading">
+        <p class="eyebrow">SUA CONTA GAMEBOX</p>
+        <h1>Meu perfil</h1>
+        <p>Gerencie sua conta, personalize seu perfil e escolha o que deseja compartilhar.</p>
+      </div>
+      <div id="account-logged-out" class="account-panel">
+        <h2>Entre para sincronizar sua biblioteca</h2>
+        <p>Com uma conta, seus jogos ficam associados ao seu perfil e podem ser acessados em outros dispositivos.</p>
+        <button class="add-btn" type="button" onclick="openAuthModal()">Entrar ou criar conta</button>
+        <p class="notice" id="supabase-config-warning">A conexão com o Supabase precisa ser configurada antes do cadastro.</p>
+      </div>
+      <div id="account-logged-in" class="hidden">
+        <form id="profile-form" class="account-panel">
+          <h2>Informações do perfil</h2>
+          <div class="field"><label for="profile-username">Nome de usuário</label><input id="profile-username" minlength="3" maxlength="24" pattern="[a-z0-9_]+" required placeholder="seu_usuario"><small>Use de 3 a 24 letras minúsculas, números ou _.</small></div>
+          <div class="field"><label for="profile-display-name">Nome de exibição</label><input id="profile-display-name" maxlength="60" placeholder="Como você quer aparecer"></div>
+          <div class="field"><label for="profile-bio">Biografia</label><textarea id="profile-bio" maxlength="240" rows="3" placeholder="Conte um pouco sobre seu gosto por jogos..."></textarea></div>
+          <div class="field"><label for="profile-avatar">URL da foto de perfil (opcional)</label><input id="profile-avatar" type="url" placeholder="https://..."></div>
+          <label class="profile-public-toggle"><input id="profile-is-public" type="checkbox"><span><strong>Deixar meu perfil público</strong><small>Visitantes poderão ver os jogos e resenhas que você cadastrou, além dos prints que escolher compartilhar.</small></span></label>
+          <button class="add-btn" type="submit">Salvar perfil</button>
+          <p id="profile-save-status" class="form-status" role="status"></p>
+        </form>
+        <div class="account-panel profile-share-panel">
+          <h2>Compartilhar meu perfil</h2>
+          <p id="profile-share-help">Ative o perfil público para liberar um link compartilhável.</p>
+          <div class="share-link-row"><input id="profile-share-link" type="text" readonly placeholder="Seu link aparecerá aqui"><button class="cancel-btn" id="copy-profile-link" type="button" onclick="copyProfileLink()" disabled>Copiar link</button></div>
+        </div>
+        <div class="account-panel account-session-panel">
+          <p id="account-email-label" class="subtitle"></p>
+          <button class="cancel-btn" type="button" onclick="signOutGamebox()">Sair da conta</button>
+        </div>
+      </div>
     </section>
 
     <section id="detail-page" class="hidden">
@@ -192,7 +277,25 @@
   </main>
 </div>
 
-<nav class="mobile-nav" aria-label="Navegação principal">
+<div id="public-profile-shell" class="public-profile-shell hidden">
+  <header class="public-site-header">
+    <a class="gamebox-brand" href="./" aria-label="Voltar à página inicial da Gamebox"><span class="brand-mark">🎮</span><span>Gamebox</span></a>
+    <div class="public-site-actions">
+      <a class="public-home-link" href="./">Página inicial</a>
+      <button class="landing-signup small" type="button" onclick="openAuthModal('signup')">Criar minha Gamebox</button>
+    </div>
+  </header>
+  <main class="public-profile-main">
+    <div id="public-profile-page">
+      <div id="public-profile-content" class="public-profile-content">
+        <div class="public-profile-loading">Carregando perfil...</div>
+      </div>
+    </div>
+  </main>
+  <footer class="landing-footer public-profile-footer"><span>GAMEBOX</span><a href="./">Conheça a Gamebox</a></footer>
+</div>
+
+<nav class="mobile-nav hidden" aria-label="Navegação principal">
   <button type="button" class="nav-btn mobile-nav-item" data-page="home" aria-label="Início">
     <span aria-hidden="true">⌂</span><small>Início</small>
   </button>
@@ -215,10 +318,30 @@
   <button type="button" class="nav-btn mobile-more-item" data-page="playing"><span>◉</span> Histórias em andamento</button>
   <button type="button" class="nav-btn mobile-more-item" data-page="wishlist"><span>♡</span> Próximas aventuras</button>
   <button type="button" class="nav-btn mobile-more-item" data-page="stats"><span>▥</span> Estatísticas</button>
+  <button type="button" class="nav-btn mobile-more-item" data-page="account"><span>♙</span> Meu perfil</button>
   <button type="button" class="nav-btn mobile-more-item" data-page="backup"><span>↻</span> Backup e restauração</button>
 </div>
 
-<div class="modal-bg" id="modal-bg">
+<div class="modal-bg auth-modal-bg" id="auth-modal-bg" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+  <div class="modal auth-modal">
+    <div class="modal-heading">
+      <div><p class="eyebrow">GAMEBOX</p><h2 id="auth-modal-title">Entre na sua conta</h2></div>
+      <button class="close-btn" type="button" onclick="closeAuthModal()" aria-label="Fechar">✕</button>
+    </div>
+    <form id="auth-form">
+      <div class="field auth-signup-only hidden"><label for="auth-username">Nome de usuário</label><input id="auth-username" minlength="3" maxlength="24" pattern="[a-z0-9_]+" placeholder="seu_usuario" autocomplete="username"></div>
+      <div class="field auth-signup-only hidden"><label for="auth-display-name">Nome de exibição (opcional)</label><input id="auth-display-name" maxlength="60" placeholder="Como quer aparecer"></div>
+      <div class="field"><label for="auth-email">E-mail</label><input id="auth-email" type="email" required autocomplete="email" placeholder="voce@email.com"></div>
+      <div class="field auth-password-entry"><label for="auth-password">Senha</label><input id="auth-password" type="password" required minlength="8" autocomplete="current-password" placeholder="Pelo menos 8 caracteres"></div>
+      <div class="field hidden" id="auth-new-password-wrap"><label for="auth-new-password">Nova senha</label><input id="auth-new-password" type="password" minlength="8" autocomplete="new-password" placeholder="Pelo menos 8 caracteres"></div>
+      <p class="form-status" id="auth-status" role="status" aria-live="polite"></p>
+      <button class="add-btn auth-submit" id="auth-submit" type="submit">Entrar</button>
+      <div class="auth-links"><button type="button" class="text-btn" id="auth-switch-mode" onclick="switchAuthMode()">Criar uma conta</button><button type="button" class="text-btn" id="auth-forgot" onclick="requestPasswordReset()">Esqueci minha senha</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-bg" hidden>
   <div class="modal">
     <div class="modal-heading">
       <div><p class="eyebrow">MINHA COLEÇÃO</p><h2 id="modal-title">Adicionar jogo</h2></div>
@@ -285,6 +408,7 @@
     </form>
   </div>
 </div>
-<script src="./script.js?v=mobile-fix-20261230"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./script.js?v=gamebox-posters-hidden-modals-20261230d"></script>
 </body>
 </html>
